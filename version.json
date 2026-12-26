@@ -1,17 +1,19 @@
 {
- "version": "1.2.2",
+ "version": "1.2.3",
  "shell": "1.2.0",
  "notes": [
-  "Kabel nach Typ sortieren und neu nummerieren",
-  "yellobrik-Rahmen RFR 1200 und RFR 1018 in 3D genauer",
-  "Kabel treffen in 3D genauer auf die Anschlüsse",
-  "3D-Buchsen auch an Geräten in Rackwannen"
+  "Neues Gerät: GeeekPi Raspberry Pi 5 Alu-Gehäuse",
+  "Patchfelder nach Muster automatisch fertig verkabeln",
+  "Patchfelder zeigen die durchgeschaltete Gegenstelle",
+  "Brennenstuhl-Steckdosenleisten in 3D, passende Stecker an den Kabeln",
+  "RF Venue 4 ZONE mit Rückseitenfoto und neuen Anschlüssen",
+  "19″-Schienen aus STEP-Schränken lassen sich verschieben"
  ],
- "ref": "c9b27adf8452d793f9817404e8cdef9a8301658f",
+ "ref": "95a39064e3d8fbcc3da36ecfa8b83dd016be047f",
  "files": {
   "index.html": {
-   "sha256": "229395f0fd46429856c49d90034a99d99ecb0a5ec4d9e833353edadf16263ab7",
-   "size": 787695
+   "sha256": "717dd43445c989ed07fbd8fecd9335fc144070a3f4803d396bca0ad80e632689",
+   "size": 809035
   },
   "lib/fflate.js": {
    "sha256": "7c685a896da21cda061a56a614d63004fff5ca6b65eec63bf40cb275db4c6c1b",
@@ -570,8 +572,8 @@
    "size": 7671718
   },
   "models/packs/rf-venue.json": {
-   "sha256": "5d8ccd284ff78c344667bc393661212368c71ca42b21ca9c0674ab73eca8f1f5",
-   "size": 419136
+   "sha256": "69ed60dff02c073ee4afe5156cfa5700b09c90e382b75b87767e6f9f25524bcc",
+   "size": 486560
   },
   "models/packs/shure-2.json": {
    "sha256": "3ee14477c8c354b0ab02f6f7283a1a14d367264f13f9c09469df6af870e0309e",
