@@ -1,16 +1,14 @@
 {
- "version": "1.2.0",
+ "version": "1.2.1",
  "shell": "1.2.0",
  "notes": [
-  "Neuer Name: LuD Rack",
-  "Update-Funktion",
-  "Neue Bibliothek mit Rückseitenfotos und UniFi-Modellen"
+  "Verbesserungen an Bibliothek und Ansicht"
  ],
- "ref": "2bed0345f36602a9048302dd076e446a1d14e93b",
+ "ref": "a6a365eb1ec14ba784c62d66a8a10a6a99c1df89",
  "files": {
   "index.html": {
-   "sha256": "625e28f1de55ad0049c215a2bf2e7728d8fc90d87dd616ce755cd4c5222462e2",
-   "size": 779908
+   "sha256": "05a567f376056bd8d864473b9fc37db12c25d10bf7378709b959fc5142e6ad30",
+   "size": 780136
   },
   "lib/fflate.js": {
    "sha256": "7c685a896da21cda061a56a614d63004fff5ca6b65eec63bf40cb275db4c6c1b",

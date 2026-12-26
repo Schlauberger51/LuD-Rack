@@ -1,0 +1,96 @@
+
+/* ===== Oberfläche: Modi, Reiter, Zoom, Ziehen, Rückgängig, Tastatur ===== */
+/* Modi: #cbb und #pdb bleiben die eigentlichen Schalter, die Kopfleiste spiegelt sie */
+const uiMode=()=>cabOn?'cab':pdOn?'pd':'plan';
+function uiSync(){const m=uiMode();document.querySelectorAll('#mode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m==m));uiPause=m!='plan';document.body.classList.toggle('ovl',uiPause);if(!uiPause){R.setPixelRatio(uiDpr());rs();if(uiDirty){uiDirty=false;build()}uiWake=performance.now()+400}}
+/* Solange Verkabelung oder Anschlüsse offen sind, wird das 3D-Modell nicht neu aufgebaut, sondern einmal beim Zurückwechseln */
+var uiDirty=false;{const f=build;build=function(){if(uiPause){uiDirty=true;return}uiWake=performance.now()+1500;f();uiPrune()}}
+/* Bilder von Geräten freigeben, die in keinem Schrank mehr stecken */
+function uiPrune(){const use=new Set();[g,pvG].forEach(G=>G&&G.traverse(o=>[].concat(o.material||[]).forEach(m=>m.map&&use.add(m.map))));for(const k in tc)if(!use.has(tc[k])){const t=tc[k];delete tc[k];t.dispose()}}
+/* Die eine 3D-Fläche wandert zwischen Hauptansicht und Anschluss-Vorschau */
+{const f=drawPd;drawPd=function(){const to=pdOn?$('#pd3'):view;if(cv.parentNode!==to){to.prepend(cv);cv.style.pointerEvents=pdOn?'none':''}uiPause=pdOn||cabOn;f();if(pdOn)uiFree()}}
+{const f=drawCab;let was=false;drawCab=function(){if(cabOn&&!was)uiFree();was=cabOn;return f()}}
+/* Solange 3D verdeckt ist: Bilder aus dem Grafikspeicher nehmen, sie werden beim Zurückwechseln neu geladen */
+function uiFree(){for(const k in tc)tc[k].dispose();const q=new Set();g.traverse(o=>[].concat(o.material||[]).forEach(m=>{for(const k in m)if(m[k]&&m[k].isTexture)q.add(m[k])}));q.forEach(t=>t.dispose())}
+cv.addEventListener('webglcontextlost',()=>msg('Die 3D-Ansicht wurde vom Browser angehalten und wird neu geladen. Dein Projekt ist gespeichert.'));cv.addEventListener('webglcontextrestored',()=>{build();msg('3D-Ansicht wiederhergestellt.')});
+/* PDF und PNG brauchen die 3D-Ansicht: vorher zum Planen wechseln */
+$('#exp').addEventListener('click',e=>{if(uiPause&&/^(xf|xp)$/.test(e.target.id)){$(cabOn?'#cbb':'#pdb').click();uiSync();R.render(sc,cam)}},true);
+$('#mode').onclick=e=>{const m=e.target.dataset.m,c=uiMode();if(!m||m==c)return;if(m=='cab')$('#cbb').click();else if(m=='pd')$('#pdb').click();else{$(c=='cab'?'#cbb':'#pdb').click();msg()}};
+{const o=new MutationObserver(uiSync);['#cbb','#pdb'].forEach(i=>o.observe($(i),{attributes:true,attributeFilter:['aria-pressed']}))}
+/* Reiter links */
+$('#ltab').onclick=e=>{const t=e.target.dataset.t;if(!t)return;uiTab(t)};
+function uiTab(t){document.querySelectorAll('#ltab button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t==t));$('#tG').hidden=t!='G';$('#tS').hidden=t!='S'}
+/* Menüs schließen bei Klick außerhalb */
+document.addEventListener('pointerdown',e=>document.querySelectorAll('details.menu[open]').forEach(d=>{if(!d.contains(e.target))d.open=false}));
+$('#exp').addEventListener('click',e=>{if(e.target.closest('div button'))$('#exp').open=false});
+/* Schrankleiste */
+function drawChips(){$('#chips').innerHTML=racks.map((r,i)=>`<button data-c="${i}" class="${i==ai?'on':''}${r.hid?' hid':''}">${esc(r.rack.name||'Schrank '+(i+1))}<small>${r.rack.u} HE</small></button>`).join('')}
+$('#chips').onclick=e=>{const b=e.target.closest('[data-c]');if(b&&+b.dataset.c!=ai)selRack(+b.dataset.c)};
+{const f=drawRacks;drawRacks=function(){f();drawChips()}}
+/* Vorne/Hinten */
+$('#sdg').onclick=e=>{const s=e.target.dataset.s;if(!s||s==$('#sd').value)return;$('#sd').value=s;$('#sd').onchange();uiSide()};
+const uiSide=()=>document.querySelectorAll('#sdg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s==$('#sd').value));
+/* Zeilenhöhe: eingepasst oder per Regler. 19″ × 1 HE hat das Seitenverhältnis 10,85 : 1 */
+let elFit=true;
+function elSize(){const H=$('#elw').clientHeight-32,W=$('#elw').clientWidth-46;if(elFit&&H>50){ELH=Math.max(20,Math.min(44,Math.floor(H/rack.u),Math.max(20,Math.floor((W-30)/10.85))));$('#zr').value=ELH}$('#el').style.setProperty('--elw',Math.round(Math.max(Math.min(W,400),ELH*10.85+30))+'px');$('#zf').setAttribute('aria-pressed',elFit)}
+{const f=drawEl;drawEl=function(){elSize();f()}}
+$('#zr').oninput=e=>{elFit=false;ELH=+e.target.value;drawEl()};$('#zf').onclick=()=>{elFit=true;drawEl()};
+{let w=0,h=0;new ResizeObserver(()=>{const a=$('#elw').clientWidth,b=$('#elw').clientHeight;if(!a||(a==w&&b==h))return;w=a;h=b;if(!DR)requestAnimationFrame(()=>drawEl())}).observe($('#elw'))}
+/* 3D groß */
+var bigCam=null;const uiFull=()=>matchMedia('(max-width:900px),(pointer:coarse) and (max-height:500px)').matches;
+function uiBig(b){const full=uiFull();if(b)bigCam={y:scrollY,th,ph,rr,x:tg.x,yy:tg.y,z:tg.z};document.body.classList.toggle('big',b);$('#big').textContent=b?(full?'Schließen':'Rack zeigen'):'3D groß';$('#big').setAttribute('aria-pressed',b);rs();
+/* Hochformat: so weit zurück, dass der aktive Schrank in der Breite passt */
+if(b&&full){preset(vp);rr=clampR(Math.max(rr*1.12,(rack.w+rack.d)*.5*K/Math.tan(Math.atan(Math.tan(cam.fov*Math.PI/360)*cam.aspect))))}
+if(!b&&bigCam){th=bigCam.th;ph=bigCam.ph;rr=bigCam.rr;tg.set(bigCam.x,bigCam.yy,bigCam.z);if(full)scrollTo(0,bigCam.y);bigCam=null}}
+$('#big').onclick=()=>uiBig(!document.body.classList.contains('big'));
+document.addEventListener('keydown',e=>{if(e.key=='Escape'&&document.body.classList.contains('big')&&!$('#prjdlg')){e.stopImmediatePropagation();uiBig(false)}},true);
+/* Ziehen mit der Maus: aus der Bibliothek ins Rack oder innerhalb des Racks */
+var DR=null,drClick=false;
+const elPos=e=>{const r=$('#el').getBoundingClientRect(),bw=6,y=e.clientY-r.top-bw,x=e.clientX-r.left-bw,w=r.width-2*bw;return{in:x>=0&&x<=w&&y>=0&&y<rack.u*ELH,row:rack.u-Math.floor(y/ELH),fr:Math.min(1,Math.max(0,(x-28)/Math.max(1,w-30)))*6}};
+document.addEventListener('pointerdown',e=>{drClick=false;if(e.pointerType=='touch'||e.button||DR)return;const l=e.target.closest('#ll .it'),d=e.target.closest('#el .dev');if(e.target.dataset&&e.target.dataset.del)return;
+if(l)DR={k:'new',d:l.dataset.id,f:def(l.dataset.id),x:e.clientX,y:e.clientY};else if(d){const it=items.find(i=>i.id==d.dataset.i),f=it&&def(it.def);if(!it)return;const p=elPos(e);DR={k:'mv',it,f,x:e.clientX,y:e.clientY,off:it.b+f.u-1-p.row,ox:p.fr-ix(it),el:d}}});
+document.addEventListener('pointermove',e=>{if(!DR)return;if(!DR.on){if(Math.hypot(e.clientX-DR.x,e.clientY-DR.y)<6)return;DR.on=true;document.body.classList.add('drag');if(DR.el)DR.el.classList.add('src');const g=document.createElement('div');g.id='dg';g.textContent=DR.f.name;document.body.appendChild(g)}
+e.preventDefault();const g=$('#dg');g.style.left=e.clientX+14+'px';g.style.top=e.clientY+12+'px';uiGhost(e)});
+function uiGhost(e){const o=$('#gh');if(o)o.remove();DR.t=null;const p=elPos(e),f=DR.f;if(!p.in||f.pc||f.aqc)return;const h=document.createElement('div');h.id='gh';
+const under=items.find(i=>i!==DR.it&&(i.s||'f')==$('#sd').value&&p.row>=i.b&&p.row<=i.b+def(i.def).u-1&&p.fr>=ix(i)&&p.fr<=ix(i)+SW(def(i.def))),uf=under&&def(under.def);
+if(DR.k=='new'&&uf&&((f.ym&&uf.fr)||((f.cv||isNF(f))&&isTray(uf)))){const ok=f.ym?f.ym.t==uf.fr.t:!trWhy(under,DR.d);DR.t={into:under.id,ok};uiBox(h,under.b,uf.u,ix(under),SW(uf),ok);return}
+if(f.ym)return;
+if(DR.k=='new'){const u=f.cv?trNeed(f).u:f.u,b=p.row-u+1,sw=f.cv?6:SW(f),x=f.cv?0:XS(sw).sort((a,c)=>Math.abs(a+sw/2-p.fr)-Math.abs(c+sw/2-p.fr))[0],free=f.cv?fits(b,u,0,$('#sd').value,0,6):XS(sw).some(q=>fits(b,u,0,$('#sd').value,q,sw));DR.t={row:p.row,ok:free};uiBox(h,b,u,x,sw,free)}
+else{const sw=SW(f),b=p.row+DR.off-f.u+1,x=XS(sw).sort((a,c)=>Math.abs(a-(p.fr-DR.ox))-Math.abs(c-(p.fr-DR.ox)))[0],ok=fitI(DR.it,b,x);DR.t={b,x,ok};uiBox(h,b,f.u,x,sw,ok)}}
+function uiBox(h,b,u,x,sw,ok){h.className=ok?'':'no';h.style.cssText=`top:${(rack.u-(b+u-1))*ELH}px;height:${u*ELH-1}px;left:calc(28px + (100% - 30px)*${x}/6);width:calc((100% - 30px)*${sw}/6 - 1px)`;$('#el').appendChild(h)}
+function uiDragEnd(e,drop){const D=DR;DR=null;if(!D||!D.on)return;drClick=true;setTimeout(()=>drClick=false,0);document.body.classList.remove('drag');['#dg','#gh'].forEach(i=>{const o=$(i);if(o)o.remove()});if(D.el)D.el.classList.remove('src');if(!drop)return;
+if(D.k=='mv'){if(!D.t)return;if(!D.t.ok)return msg('Dort ist kein Platz.');if(si!=D.it.id)cvSel=null;si=D.it.id;D.it.b=D.t.b;D.it.x=D.t.x;msg();upd();return}
+if(!elPos(e).in)return;sel=D.d;drawLib();if(D.t&&!D.t.ok&&D.t.row)return msg('Dort ist kein Platz für '+D.f.name+'.');
+const q=D.t&&D.t.into?$('#el .dev[data-i="'+D.t.into+'"]'):$('#el .row[data-r="'+elPos(e).row+'"]');if(q)$('#el').onclick({target:q,clientX:e.clientX,clientY:e.clientY})}
+document.addEventListener('pointerup',e=>uiDragEnd(e,true));document.addEventListener('pointercancel',e=>uiDragEnd(e,false));
+document.addEventListener('click',e=>{if(drClick){drClick=false;e.stopPropagation();e.preventDefault()}},true);
+/* Rückgängig: Stand nach jeder Speicherung; Bilder und STEP-Dateien liegen getrennt und sind nicht dabei */
+const HI={u:[],r:[],c:null,ai:0,busy:false},uiState=()=>JSON.stringify({p:PRJ,racks,custom,nid:0,wov,cables,ports:PORTS,exts:EXTS,pos:PPOS});
+const uiHist=()=>{$('#un').disabled=!HI.u.length;$('#re').disabled=!HI.r.length};
+{const f=saveSt;saveSt=function(){f();if(HI.busy)return;const s=uiState();if(HI.c!==null&&s!==HI.c){HI.u.push([HI.c,HI.ai]);let n=HI.u.reduce((a,x)=>a+x[0].length,0);while(HI.u.length>60||(HI.u.length>1&&n>8e6))n-=HI.u.shift()[0].length;HI.r=[]}HI.c=s;HI.ai=ai;uiHist()}}
+function uiGo(a,b,t){if(!a.length)return;const[s,n]=a.pop();b.push([HI.c,ai]);HI.busy=true;try{const o=JSON.parse(s);PRJ=o.p;custom=o.custom;wov=o.wov;cables=o.cables;PORTS=o.ports;EXTS=o.exts;PPOS=o.pos;racks=o.racks;ai=Math.min(n,racks.length-1);rack=racks[ai].rack;items=racks[ai].items;if(sel&&!def(sel))sel=null;cabSel=cabPend=cabDev=null;const v=[th,ph,rr,tg.clone(),vp];selRack(ai);[th,ph,rr]=v;tg.copy(v[3]);vp=v[4];prjUI();if(pdOn){pvKey='';drawPortEd()}HI.c=s;HI.ai=ai}finally{HI.busy=false}uiHist();msg(t)}
+$('#un').onclick=()=>uiGo(HI.u,HI.r,'Rückgängig gemacht.');$('#re').onclick=()=>uiGo(HI.r,HI.u,'Wiederhergestellt.');
+/* Tastatur */
+function uiDup(){const it=items.find(i=>i.id==si);if(!it)return;const f=def(it.def),sw=SW(f);const c=JSON.parse(JSON.stringify(it));delete c.uid;(c.cvs||[]).forEach(q=>delete q.uid);
+let hit=null;for(let k=0;k<=rack.u&&!hit;k++)for(const b of[it.b-k,it.b+k]){const x=[ix(it),...XS(sw)].find(q=>fits(b,f.u,0,it.s||'f',q,sw));if(x!=null){hit=[b,x];break}}
+if(!hit)return msg('Kein freier Platz für ein Duplikat.');c.id=nid++;[c.b,c.x]=hit;items.push(c);si=c.id;msg(f.name+' dupliziert, HE '+c.b+'. Die ID ist leer, damit sie eindeutig bleibt.');upd()}
+$('#ctl').addEventListener('click',e=>{if(e.target.dataset.dupl)uiDup()});
+$('#ctl').addEventListener('toggle',e=>{if(e.target.classList.contains('typ'))ctlOpen=e.target.open},true);
+document.addEventListener('keydown',e=>{const t=e.target,inp=/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)&&!/^(checkbox|range|button)$/.test(t.type||''),iw=$('#iew');if($('#prjdlg')||(iw&&!iw.hidden))return;
+const m=e.metaKey||e.ctrlKey,k=e.key.toLowerCase();if(e.key=='Escape'&&DR){uiDragEnd(e,false);return}if(inp)return;
+if(m&&k=='z'){e.preventDefault();(e.shiftKey?$('#re'):$('#un')).click();return}
+if(uiMode()!='plan')return;
+if(m&&k=='d'&&si!=null){e.preventDefault();uiDup();return}if(m||e.altKey)return;
+if(k=='/'){e.preventDefault();uiTab('G');$('#lq').focus();$('#lq').select();return}
+if(e.key=='Escape'){si=null;sel=null;cvSel=null;msg();drawLib();upd();return}
+if(si==null)return;const a={ArrowUp:'1',ArrowDown:'-1',Delete:'0',Backspace:'0'}[e.key];if(a!=null&&t.type!='range'){e.preventDefault();const b=$('#ctl [data-a="'+a+'"]');if(b)b.click();return}
+const h={ArrowLeft:'-1',ArrowRight:'1'}[e.key];if(h&&t.type!='range'){const b=$('#ctl [data-h="'+h+'"]');if(b){e.preventDefault();b.click()}}});
+/* Fehler in der Vorschau dürfen den Editor nicht leer lassen */
+{const f=pvBuild;pvBuild=function(x){try{f(x)}catch(e){console.warn('Vorschau',e)}uiPrune();pvSig=''}}
+/* Vorschau neu einpassen, wenn sich ihr Seitenverhältnis ändert */
+{const f=pvSize;pvSize=function(){const a=pvC?pvC.aspect:0;f();if(pvC&&Math.abs(a-pvC.aspect)>.02)pvFit()}}
+/* Hinweis, wenn Geräte wegen der Obergrenze ihr Foto statt des 3D-Modells zeigen */
+{const f=drawEl;drawEl=function(){f();const u=uiUsed(),n=[...uiSkip].filter(x=>u.has(x)).length;document.querySelectorAll('#sum .skp').forEach(x=>x.remove());if(n)$('#sum').insertAdjacentHTML('beforeend',`<div class=skp>${n} Gerätetyp${n>1?'en zeigen':' zeigt'} in 3D das Frontfoto statt des Detailmodells, damit die Ansicht stabil bleibt.</div>`)}}
+/* Start */
+if(R.no3d)setTimeout(()=>msg('Der Browser stellt keine 3D-Grafik bereit. Planen, Verkabeln und Anschlüsse gehen trotzdem.'),400);
+uiSide();drawRacks();drawEl();uiSync();HI.c=uiState();HI.ai=ai;uiHist();
