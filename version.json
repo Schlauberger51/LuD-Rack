@@ -1,19 +1,17 @@
 {
- "version": "1.2.3",
+ "version": "1.2.4",
  "shell": "1.2.0",
  "notes": [
-  "Neues Gerät: GeeekPi Raspberry Pi 5 Alu-Gehäuse",
-  "Patchfelder nach Muster automatisch fertig verkabeln",
-  "Patchfelder zeigen die durchgeschaltete Gegenstelle",
-  "Brennenstuhl-Steckdosenleisten in 3D, passende Stecker an den Kabeln",
-  "RF Venue 4 ZONE mit Rückseitenfoto und neuen Anschlüssen",
-  "19″-Schienen aus STEP-Schränken lassen sich verschieben"
+  "Neu: Rittal PDU DK 7979.434, senkrecht im Seitenraum",
+  "Neu: zwei Lindy USB-Hubs und ein Tischnetzteil 12 V",
+  "12-V-Geräte: Steckernetzteile und passende Stecker in 3D",
+  "Stromkabel zwischen Netzteil und Gerät werden automatisch erkannt"
  ],
- "ref": "95a39064e3d8fbcc3da36ecfa8b83dd016be047f",
+ "ref": "c5a9d88b3e007d1bb32fcbd07da2431e5a2b458f",
  "files": {
   "index.html": {
-   "sha256": "717dd43445c989ed07fbd8fecd9335fc144070a3f4803d396bca0ad80e632689",
-   "size": 809035
+   "sha256": "6b902c9b6204de04d0a5ca6413ea6a137cd01e6801fb56389fa8c51db6697d24",
+   "size": 828044
   },
   "lib/fflate.js": {
    "sha256": "7c685a896da21cda061a56a614d63004fff5ca6b65eec63bf40cb275db4c6c1b",
