@@ -1,14 +1,17 @@
 {
- "version": "1.2.1",
+ "version": "1.2.2",
  "shell": "1.2.0",
  "notes": [
-  "Verbesserungen an Bibliothek und Ansicht"
+  "Kabel nach Typ sortieren und neu nummerieren",
+  "yellobrik-Rahmen RFR 1200 und RFR 1018 in 3D genauer",
+  "Kabel treffen in 3D genauer auf die Anschlüsse",
+  "3D-Buchsen auch an Geräten in Rackwannen"
  ],
- "ref": "a6a365eb1ec14ba784c62d66a8a10a6a99c1df89",
+ "ref": "c9b27adf8452d793f9817404e8cdef9a8301658f",
  "files": {
   "index.html": {
-   "sha256": "05a567f376056bd8d864473b9fc37db12c25d10bf7378709b959fc5142e6ad30",
-   "size": 780136
+   "sha256": "229395f0fd46429856c49d90034a99d99ecb0a5ec4d9e833353edadf16263ab7",
+   "size": 787695
   },
   "lib/fflate.js": {
    "sha256": "7c685a896da21cda061a56a614d63004fff5ca6b65eec63bf40cb275db4c6c1b",
