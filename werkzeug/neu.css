@@ -115,3 +115,4 @@ body.big #big{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right
 .etkl{position:relative;display:flex;align-items:center;width:max-content;height:calc(var(--h)*3.2px);background:#fff;border-radius:2px;padding:0 6.4px;box-shadow:0 1px 3px rgba(0,0,0,.3)}.etkl canvas{display:block;height:auto}.etkl i{position:absolute;top:0;bottom:0;border-left:1px dashed #9aa3b5}
 .etkb{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}.etkb button:disabled{opacity:.45}
 @media(max-width:700px){.etkg{grid-template-columns:1fr;overflow:auto}.etko{overflow:visible}.etkv{overflow:auto}}
+.etko small{font-size:11.5px;color:var(--mu);margin-top:-5px}.etko small[hidden]{display:none}
