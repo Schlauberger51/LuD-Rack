@@ -24,7 +24,7 @@ function uiTab(t){document.querySelectorAll('#ltab button').forEach(b=>b.setAttr
 document.addEventListener('pointerdown',e=>document.querySelectorAll('details.menu[open]').forEach(d=>{if(!d.contains(e.target))d.open=false}));
 $('#exp').addEventListener('click',e=>{if(e.target.closest('div button'))$('#exp').open=false});
 /* Schrankleiste */
-function drawChips(){$('#chips').innerHTML=racks.map((r,i)=>`<button data-c="${i}" class="${i==ai?'on':''}${r.hid?' hid':''}">${esc(r.rack.name||'Schrank '+(i+1))}<small>${r.rack.u} HE</small></button>`).join('')}
+function drawChips(){$('#chips').innerHTML=racks.map((r,i)=>`<button data-c="${i}" class="${i==ai?'on':''}${r.hid?' hid':''}">${esc(r.rack.name||'Schrank '+(i+1))}<small>${r.rack.u} HE</small></button>`).join('');$('#actr').innerHTML=`Bearbeite: <b>${esc(rack.name||'Schrank '+(ai+1))}</b> (${rack.u} HE)`}
 $('#chips').onclick=e=>{const b=e.target.closest('[data-c]');if(b&&+b.dataset.c!=ai)selRack(+b.dataset.c)};
 {const f=drawRacks;drawRacks=function(){f();drawChips()}}
 /* Vorne/Hinten */
@@ -97,3 +97,36 @@ const h={ArrowLeft:'-1',ArrowRight:'1'}[e.key];if(h&&t.type!='range'){const b=$(
 /* Start */
 if(R.no3d)setTimeout(()=>msg('Der Browser stellt keine 3D-Grafik bereit. Planen, Verkabeln und Anschlüsse gehen trotzdem.'),400);
 uiSide();drawRacks();drawEl();uiSync();HI.c=uiState();HI.ai=ai;uiHist();
+
+/* ===== Verkabelung: Kabel laufen an der Gerätekante entlang in den Seitenkanal, Nummern nur beim Zeigen ===== */
+let uiHov=null,uiNr=false;try{uiNr=localStorage.getItem('rd_nr')=='1'}catch(e){}
+$('#crt').insertAdjacentHTML('beforeend','<label class="nrl" title="Sonst erscheinen Nummern nur am gezeigten oder gewählten Kabel"><input id="uinr" type="checkbox"> Alle Kabelnummern</label>');$('#uinr').checked=uiNr;
+$('#uinr').onclick=e=>{uiNr=e.target.checked;try{localStorage.setItem('rd_nr',uiNr?'1':'0')}catch(x){}cabLines()};
+$('#crt').addEventListener('change',e=>{if(e.target.id=='uinr')e.stopImmediatePropagation()},true);
+/* Schriftfarbe auf belegten Anschlüssen nach Helligkeit der Kabelfarbe */
+const uiInk=c=>{const m=/^#(..)(..)(..)$/.exec(c||'');return m&&(parseInt(m[1],16)*.299+parseInt(m[2],16)*.587+parseInt(m[3],16)*.114)>140?'#111':'#fff'};
+cabLines=function(){const sv=$('#cbs'),box=$('#cbe');if(!sv||!box)return;const R0=box.getBoundingClientRect(),W=box.scrollWidth,H=box.scrollHeight;sv.setAttribute('width',W);sv.setAttribute('height',H);sv.setAttribute('viewBox',`0 0 ${W} ${H}`);
+const pos={};let L0=26,R1=W-46;box.querySelectorAll('.pt').forEach(s=>{const r=s.getBoundingClientRect(),d=s.closest('.cbd').getBoundingClientRect(),y=r.top-R0.top;L0=Math.min(L0,d.left-R0.left);R1=Math.max(R1,d.right-R0.left);
+pos[epKey(JSON.parse(s.dataset.pe))]={x:r.right-R0.left+1,cx:r.left-R0.left+r.width/2,y:Math.min(y+r.height/2,d.bottom-R0.top-2),t:Math.min(y,d.bottom-R0.top-8),e:d.bottom-R0.top+.5};if(s.classList.contains('used'))s.style.color=uiInk(getComputedStyle(s).getPropertyValue('--pc').trim())});
+let nl=0,nr=0,g='';const lane=l=>l?Math.max(3,L0-4-(nl++%9)*2.2):Math.min(W-3,R1+6+(nr++%14)*2.7),n1=v=>Math.round(v*10)/10,
+lab=(c,P,s)=>`<text x="${n1(P.cx)}" y="${n1(P.t-3)}" text-anchor="middle">${esc(c.no)}${s||''}</text>`;
+cables.forEach(c=>{const A=pos[epKey(c.a)],B=pos[epKey(c.b)];if(!A&&!B)return;const l=((c.rt=='l'||c.rt=='r')?c.rt:c.t=='Strom'?crtR(ai).pw:crtR(ai).sg)=='l',x=n1(lane(l)),
+leg=P=>`${n1(P.cx)},${n1(P.y)} ${n1(P.x)},${n1(P.y)} ${n1(P.x)},${n1(P.e)} ${x},${n1(P.e)}`;let p,t;
+if(A&&B){p=leg(A)+' '+leg(B).split(' ').reverse().join(' ');t=lab(c,A)+lab(c,B)}else{const P=A||B;p=leg(P)+` ${x},2`;t=lab(c,P,l?' ↖':' ↗')}
+g+=`<g data-k="${esc(c.id)}"><polyline class="h" points="${p}"/><polyline class="l" points="${p}" stroke="${esc(c.col)}"${A&&B?'':' stroke-dasharray="5 3"'}/>${t}</g>`});sv.innerHTML=g;uiMark()};
+/* gezeigtes oder gewähltes Kabel hervorheben, die übrigen zurücknehmen */
+function uiMark(){const sv=$('#cbs');if(!sv)return;const k=uiHov!=null?uiHov:cabSel;let hit=false;sv.querySelectorAll('g').forEach(e=>{const on=k!=null&&e.dataset.k==String(k);e.classList.toggle('hl',on);if(on){hit=true;sv.appendChild(e)}});sv.classList.toggle('foc',hit);sv.classList.toggle('nr',uiNr)}
+$('#cab').addEventListener('pointerover',e=>{const p=e.target.closest('#cbe .pt'),r=e.target.closest('tr[data-cr]');let k=null;if(p){const c=cabOf(epKey(JSON.parse(p.dataset.pe)));k=c?c.id:null}else if(r)k=r.dataset.cr;if(String(k)!=String(uiHov)){uiHov=k;uiMark()}});
+$('#cab').addEventListener('pointerleave',()=>{uiHov=null;uiMark()});
+/* Gerät suchen: bleibt genau ein Treffer, wird er gewählt; Eingabetaste nimmt den ersten */
+const uiHits=s=>[...s.options].filter(o=>o.value&&o.value!='__new'&&!o.hidden),uiPick=(s,o)=>{if(!o||s.value==o.value)return;s.value=o.value;s.dispatchEvent(new Event('change',{bubbles:true}))};
+$('#cab').addEventListener('input',e=>{const q=e.target;if(!e.isTrusted||!q.classList.contains('cbq')||q.value.trim().length<2)return;const s=$('#'+q.dataset.for),h=uiHits(s);if(h.length==1)uiPick(s,h[0])});
+$('#cab').addEventListener('keydown',e=>{const q=e.target;if(e.key!='Enter'||!q.classList||!q.classList.contains('cbq'))return;e.preventDefault();const s=$('#'+q.dataset.for);uiPick(s,uiHits(s)[0]);const p=$('#'+q.dataset.for+'p');if(p)p.focus()});
+/* Anschlüsse: zeigen, dass noch nicht übernommen wurde */
+function uiDirtyPd(){const t=$('#pes'),b=$('#pesv');if(!t||!b)return;const d=t.value!=t.defaultValue;b.classList.toggle('dirty',d);b.textContent=d?'Änderungen übernehmen':'Übernehmen'}
+$('#pdv').addEventListener('input',uiDirtyPd);$('#pdv').addEventListener('click',()=>setTimeout(uiDirtyPd,0));
+$('#bk').onclick=()=>{si=null;cvSel=null;upd()};
+/* Geräte mit mehr Anschlüssen, als in die Höhe passen: beim Zeigen oder Antippen ganz aufklappen */
+$('#cab').addEventListener('pointerover',e=>{const d=e.target.closest('.cbd');document.querySelectorAll('.cbd.op').forEach(x=>{if(x!=d)x.classList.remove('op')});const b=d&&d.querySelector('.cbp');if(b&&b.scrollHeight>b.clientHeight+3)d.classList.add('op')});
+/* Kabelführung einklappbar, auf dem Handy anfangs zu */
+{const c=$('#crt'),d=document.createElement('details');d.id='crtd';d.open=!matchMedia('(max-width:900px)').matches;d.innerHTML='<summary>Kabelführung einstellen</summary>';c.before(d);d.append(c)}

@@ -34,7 +34,7 @@ new=f'''<div id="app">
 <aside id="lib"><div class="seg" id="ltab"><button data-t="G" aria-pressed="true">Geräte</button><button data-t="S" aria-pressed="false">Schrank</button></div>
 <div id="tG">{search}{own}</div>
 <div id="tS" hidden><div id="rk"></div><div class="rowb"><button id="rka">+ Neuer Schrank</button><button id="rkd">Duplizieren</button><button id="rkv">Alle zeigen</button></div>
-<b>Aktiver Schrank</b><label>Name<input id="rn"></label>{tpl}<div class="two"><label>Höhe (HE)<input id="ru" type="number" min="1" max="60"></label><label>Breite (mm)<select id="rw"><option>600</option><option>800</option></select></label></div><label>Tiefe (mm)<input id="rd" type="number" min="200" max="1500" step="50"></label>
+<div id="actr"></div><label>Name<input id="rn"></label>{tpl}<div class="two"><label>Höhe (HE)<input id="ru" type="number" min="1" max="60"></label><label>Breite (mm)<select id="rw"><option>600</option><option>800</option></select></label></div><label>Tiefe (mm)<input id="rd" type="number" min="200" max="1500" step="50"></label>
 <details class="adv"><summary>19″-Ebenen</summary>{planes}</details>
 <details class="adv"><summary>Schrank aus SVG oder STEP</summary>{imp}</details>
 <details class="adv"><summary>Verhalten beim Einsetzen</summary>{nf}</details>{low}</div></aside>
@@ -42,7 +42,7 @@ new=f'''<div id="app">
 <div id="zoom"><input id="zr" type="range" min="20" max="60" aria-label="Größe der Rack-Ansicht"><button id="zf" title="Rack an die Fensterhöhe anpassen">Einpassen</button></div></div>
 <div id="elw"><div id="el"></div></div><div id="sum"></div></main>
 <section id="right"><div id="view"><div id="bar"><div class="seg"><button data-v="f">Vorne</button><button data-v="b">Hinten</button><button data-v="s">Seite</button><button data-v="t">Oben</button><button data-v="i">3D</button></div><button id="pm" class="ic" aria-label="Kamera verschieben" aria-pressed="false" title="Linke Maustaste verschiebt die Kamera statt sie zu drehen">✥</button><button id="rv" class="ic" aria-label="Ansicht zurücksetzen" title="Kamera auf die gewählte Ansicht zurücksetzen">⟲</button><label><input id="sw" type="checkbox" checked style="width:auto"> Wände</label><label title="Kabel aus der Verkabelung im 3D-Modell zeigen"><input id="c3d" type="checkbox" style="width:auto"> Kabel</label><button id="big" aria-pressed="false">3D groß</button><button id="cbb" aria-pressed="false" hidden></button><button id="pdb" aria-pressed="false" hidden></button></div>{cabpd}</div>
-<div id="insp"><div id="ctl"></div><div id="hint"><b>Kein Gerät ausgewählt.</b> Klicke im Rack ein Gerät an, um es zu bearbeiten.<dl><dt><kbd>/</kbd></dt><dd>Gerät suchen</dd><dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Auswahl um 1 HE verschieben</dd><dt><kbd>⌘</kbd> <kbd>D</kbd></dt><dd>Auswahl duplizieren</dd><dt><kbd>⌫</kbd></dt><dd>Auswahl entfernen</dd><dt><kbd>⌘</kbd> <kbd>Z</kbd></dt><dd>Rückgängig</dd></dl></div></div></section></div>
+<div id="insp"><button id="bk">Fertig</button><div id="ctl"></div><div id="hint"><b>Kein Gerät ausgewählt.</b> Klicke im Rack ein Gerät an, um es zu bearbeiten.<dl><dt><kbd>/</kbd></dt><dd>Gerät suchen</dd><dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Auswahl um 1 HE verschieben</dd><dt><kbd>⌘</kbd> <kbd>D</kbd></dt><dd>Auswahl duplizieren</dd><dt><kbd>⌫</kbd></dt><dd>Auswahl entfernen</dd><dt><kbd>⌘</kbd> <kbd>Z</kbd></dt><dd>Rückgängig</dd></dl></div></div></section></div>
 '''
 s=s.replace(body,new)
 ids=lambda h:sorted(re.findall(r'\sid="([^"$]+)"',h))
@@ -53,6 +53,10 @@ rep("ci?'<button data-a=\"1\">▲ höher</button> <button data-a=\"-1\">▼ tief
 rep("""' <button data-a="0">Entfernen</button>'+`<label style="margin-top:6px">ID""","""' <button data-dupl="1">Duplizieren</button><button data-a="0" class="del">Entfernen</button></div>'+`<label style="margin-top:6px">ID""")
 rep("""<label style="margin-top:6px">Breite (gilt für alle „${esc(cf.name)}“)""","""<details class="typ"${ctlOpen?' open':''}><summary>Gerätetyp: Breite, Bilder, 3D-Modell</summary><label style="margin-top:6px">Breite (gilt für alle „${esc(cf.name)}“)""")
 rep("(!isTray(cf)&&!cf.fr?dmPanel(cf):'')+(cf.fr?frPanel","(!isTray(cf)&&!cf.fr?dmPanel(cf):'')+'</details>'+(cf.fr?frPanel")
+# Kürzere Texte, damit nichts abgeschnitten wird (fehlt eine Stelle in der Quelle, bleibt der alte Text)
+s=s.replace('In anderen Schrank verschieben …','Schrank wechseln …')
+s=s.replace('🔍 Gerät suchen (Name, ID, HE …)','🔍 Suchen …')
+s=re.sub(r'(<input id="lq"[^>]*placeholder=")[^"]*','\\1Gerät oder Modell suchen …',s,count=1)
 # Bibliothek: Name als eigene Zeile
 rep("""</i>${esc(x.name)}${x.desc?' <small""","""</i><span class="nm">${esc(x.name)}${x.desc?' <small""")
 rep("""padding:0 3px">3D</span>':''}<b>${x.cv?""","""padding:0 3px">3D</span>':''}</span><b>${x.cv?""")

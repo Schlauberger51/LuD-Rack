@@ -1,16 +1,18 @@
 {
- "version": "1.2.9",
+ "version": "1.3.0",
  "shell": "1.2.0",
  "notes": [
-  "Kabelführung einstellbar: Strom und Signale links oder rechts, Austritt über dem Schrank",
-  "Führung je Schrank oder je Kabel wählbar",
-  "Kabelliste besser lesbar"
+  "Verkabelung aufgeräumt: Kabel laufen am Rand, Nummern erscheinen beim Zeigen",
+  "Kabel schneller anlegen: Suche, Gerät und Port in einer Zeile",
+  "Geräteknöpfe geordnet, abgeschnittene Texte behoben",
+  "Anschlüsse: Hinweis auf nicht übernommene Änderungen",
+  "Handy: Rack steht oben und bleibt sichtbar"
  ],
- "ref": "3dda5560832e1688be7415954efa39fc71b25b76",
+ "ref": "89da1d072aa73d004e88fabc7795c8ae732d2bb4",
  "files": {
   "index.html": {
-   "sha256": "1e84373db6d5a4b9968d0ddde3c2bc435df41ee10b153e1bccc43411112fba6b",
-   "size": 1040774
+   "sha256": "26064c250f5b4ad1b9dc80498ff5670d39ff92514fad9bd5a68bb7d6026a080d",
+   "size": 1049110
   },
   "lib/fflate.js": {
    "sha256": "7c685a896da21cda061a56a614d63004fff5ca6b65eec63bf40cb275db4c6c1b",
