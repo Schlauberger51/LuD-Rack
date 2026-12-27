@@ -1,15 +1,15 @@
 {
- "version": "1.2.6",
+ "version": "1.2.7",
  "shell": "1.2.0",
  "notes": [
-  "STEP-Dateien der Schränke stecken jetzt mit in der Projektdatei",
-  "Neuer Ladebildschirm beim Start"
+  "STEP-Schränke: Türen öffnen, Türen und Wände einzeln ausblenden",
+  "Maße, Höheneinheiten und 19″-Ebenen werden beim STEP-Import automatisch übernommen"
  ],
- "ref": "fdf6f9e4ee461e7d41bc6baccafdad92bdf49a50",
+ "ref": "9711e92aefe02f4573afc495e4d0fe9fa8cde282",
  "files": {
   "index.html": {
-   "sha256": "8dee361a6966f0073f921d250b2c33777c6afd3415bdbdc8efbaf0f1ba26d09c",
-   "size": 1023658
+   "sha256": "2b77519b911b1214907841b7aa6f01da911f8b158326e65bab20b57ceb485345",
+   "size": 1031155
   },
   "lib/fflate.js": {
    "sha256": "7c685a896da21cda061a56a614d63004fff5ca6b65eec63bf40cb275db4c6c1b",
