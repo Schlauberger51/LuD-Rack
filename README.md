@@ -51,7 +51,7 @@ Das Programm sucht beim Start und danach alle vier Stunden nach einer neuen Vers
 
 Projekte werden automatisch auf dem eigenen Rechner gespeichert und nicht hochgeladen. Ins Internet geht das Programm nur für Updates.
 
-Für Sicherungskopien oder den Wechsel zwischen Mac und Windows das Projekt als Datei sichern. STEP-Schränke sind darin nicht enthalten und müssen neu importiert werden.
+Für Sicherungskopien oder den Wechsel zwischen Mac und Windows das Projekt als Datei sichern. Ab Version 1.2.6 sind STEP-Schränke darin enthalten, in älteren Projektdateien fehlen sie und müssen neu importiert werden.
 
 ## Tastenkürzel
 
