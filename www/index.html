@@ -122,6 +122,43 @@ body.big #bar button,body.big #bar>label{min-height:44px;font-size:15px;box-sizi
 body.big #big{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));padding:4px 16px;font-weight:600}
 }
 </style></head><body>
+<div id="boot" role="status" aria-live="polite"><style>
+#boot{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 40%,#23272e 0,#121418 70%);color:#e8e9eb;font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;transition:opacity .45s ease}
+#boot.out{opacity:0;pointer-events:none}
+#boot .bx{display:flex;flex-direction:column;align-items:center;gap:18px;width:min(340px,86vw)}
+#boot .rk{width:118px;padding:10px 12px;border-radius:5px;background:#1b1e23;border:2px solid #3a3f47;box-shadow:inset 0 0 0 3px #15171b,0 18px 40px rgba(0,0,0,.45);display:flex;flex-direction:column-reverse;gap:4px;position:relative}
+#boot .rk:before,#boot .rk:after{content:"";position:absolute;top:8px;bottom:8px;width:4px;background:repeating-linear-gradient(#4a5059 0 2px,transparent 2px 6px)}
+#boot .rk:before{left:4px}#boot .rk:after{right:4px}
+#boot .u{height:11px;margin:0 6px;border-radius:2px;background:#22262c;position:relative;transition:background .3s}
+#boot .u.on{background:linear-gradient(#3a3f47,#2c3036)}
+#boot .u.on:after{content:"";position:absolute;right:6px;top:4px;width:3px;height:3px;border-radius:50%;background:#46d37a;box-shadow:0 0 6px #46d37a;animation:bl 1.4s infinite}
+#boot .u.on:nth-child(3n):after{background:#4aa3ff;box-shadow:0 0 6px #4aa3ff;animation-delay:.5s}
+#boot .u.on:nth-child(4n):after{background:#ffb02e;box-shadow:0 0 6px #ffb02e;animation-delay:.9s}
+@keyframes bl{50%{opacity:.25}}
+#boot h2{margin:0;font-size:20px;font-weight:650;letter-spacing:.3px}
+#boot .br{width:100%;height:4px;border-radius:2px;background:#2a2e35;overflow:hidden}
+#boot .br i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3f8cff,#46d37a);transition:width .3s ease}
+#boot .st{font-size:12.5px;opacity:.7;min-height:18px;text-align:center}
+#boot .er{display:none;flex-direction:column;align-items:center;gap:10px;font-size:13px;text-align:center;color:#ffc9c2}
+#boot .er button{font:inherit;padding:6px 14px;border-radius:5px;border:1px solid #555c66;background:#2a2e35;color:#e8e9eb;cursor:pointer}
+@media (prefers-reduced-motion:reduce){#boot .u.on:after{animation:none}#boot,#boot .br i{transition:none}}
+</style><div class="bx"><div class="rk" id="bootrk"></div><h2>LuD Rack</h2><div class="br"><i id="bootbar"></i></div><div class="st" id="bootst">3D-Engine wird geladen …</div><div class="er" id="booter"><span id="bootet"></span><button id="bootgo">Trotzdem öffnen</button></div></div></div>
+<script>/* Ladebildschirm: zählt offene Ladevorgänge (Texturen, Bilder, STEP) und blendet sich aus, wenn alles steht */
+var BOOT=(function(){var rk=document.getElementById('bootrk'),U=[];for(var i=0;i<12;i++){var d=document.createElement('div');d.className='u';rk.appendChild(d);U.push(d)}
+var B={n:0,d:0,main:false,fin:false,shown:0,stage:'3D-Engine wird geladen …',t0:Date.now(),calm:0};
+function el(id){return document.getElementById(id)}
+B.set=function(t){B.stage=t;B.ui()};
+B.ui=function(){if(B.fin)return;var f=!window.THREE?.04:!B.main?.25:.35+.65*(B.n?B.d/B.n:1);if(f>B.shown)B.shown=f;el('bootbar').style.width=(B.shown*100).toFixed(1)+'%';var k=Math.round(B.shown*U.length);U.forEach(function(u,j){u.classList.toggle('on',j<k)});var t=B.stage;if(B.main&&B.n>B.d)t='Gerätemodelle und Texturen werden geladen ('+B.d+' von '+B.n+') …';el('bootst').textContent=t};
+B.add=function(){B.n++;var once=false;B.ui();return function(){if(once)return;once=true;B.d++;B.ui()}};
+B.track=function(p,label){if(label)B.set(label);var ok=B.add();return Promise.resolve(p).then(function(v){ok();return v},function(e){ok();throw e})};
+B.hide=function(){if(B.fin)return;B.fin=true;el('bootbar').style.width='100%';U.forEach(function(u){u.classList.add('on')});el('bootst').textContent='Bereit';var b=el('boot');setTimeout(function(){b.classList.add('out');setTimeout(function(){b.remove()},500)},180)};
+B.fail=function(t){if(B.fin)return;el('bootet').textContent=t;el('booter').style.display='flex';el('bootst').style.display='none'};
+el('bootgo').onclick=function(){B.hide()};
+window.addEventListener('error',function(e){if(B.fin)return;var t=e&&e.target;if(t&&t.tagName=='SCRIPT'&&/three/.test(t.src||''))B.fail('Die 3D-Engine konnte nicht geladen werden. Bitte Internetverbindung prüfen und die Seite neu laden.');else if(!t||t===window)setTimeout(function(){if(!B.main)B.fail('Beim Start ist ein Fehler aufgetreten. Du kannst den Planer trotzdem öffnen oder die Seite neu laden.')},2500)},true);
+var iv=setInterval(function(){if(B.fin){clearInterval(iv);return}var dt=Date.now()-B.t0;
+if(B.main&&B.d>=B.n){if(++B.calm>=4)B.hide()}else B.calm=0;
+if(dt>45000&&!B.fin){if(B.main)B.hide();else B.fail('Der Start dauert ungewöhnlich lange. Du kannst den Planer trotzdem öffnen oder die Seite neu laden.')}},150);
+return B})();</script>
 <div id="app">
 <header id="top"><h1>LuD Rack</h1><div id="prjb"><input id="prjn" placeholder="Unbenanntes Projekt" aria-label="Projektname" title="Projektname – zum Umbenennen einfach ändern"><button id="prjo" title="Neues Projekt anlegen, JSON importieren oder weiterarbeiten">Projekt…</button></div>
 <div class="seg" id="mode" role="group" aria-label="Arbeitsbereich"><button data-m="plan" aria-pressed="true">Planen</button><button data-m="cab">Verkabeln</button><button data-m="pd">Anschlüsse</button></div>
@@ -943,7 +980,7 @@ cv.onpointerup=cv.onpointercancel=e=>{if(P.size>1)P.clear();else P.delete(e.poin
 const tc={};/* Bildflächen begrenzen: große Fronten kosten sonst je bis zu 17 MB, doppelt (Seite und Grafik) */
 function uiSmall(){return LOW||matchMedia('(pointer:coarse)').matches||innerWidth<900}function uiPx(){return uiSmall()?160000:350000}function uiDpr(){return Math.min(devicePixelRatio,LOW?1.25:uiSmall()?1.5:2)}
 function tex(key,w,h,draw,svg,crop){if(tc[key])return tc[key];const c=document.createElement('canvas'),sk=Math.min(1,Math.sqrt(uiPx()/(w*h)));c.width=Math.max(1,Math.round(w*sk));c.height=Math.max(1,Math.round(h*sk));const x=c.getContext('2d');x.scale(c.width/w,c.height/h);draw(x,w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=LOW?1:4;tc[key]=t;
-if(svg){const im=new Image();im.onload=()=>{x.clearRect(0,0,w,h);if(crop){const W=im.naturalWidth,H=im.naturalHeight;x.drawImage(im,crop[0]*W,crop[1]*H,crop[2]*W,crop[3]*H,0,0,w,h)}else x.drawImage(im,0,0,w,h);t.needsUpdate=true};Promise.resolve(svg).then(u=>{if(u)im.src=u}).catch(()=>{})}return t}
+if(svg){const im=new Image(),bk=typeof BOOT=='object'&&!BOOT.fin?BOOT.add():()=>{};im.onerror=bk;im.onload=()=>{bk();x.clearRect(0,0,w,h);if(crop){const W=im.naturalWidth,H=im.naturalHeight;x.drawImage(im,crop[0]*W,crop[1]*H,crop[2]*W,crop[3]*H,0,0,w,h)}else x.drawImage(im,0,0,w,h);t.needsUpdate=true};Promise.resolve(svg).then(u=>{if(u)im.src=u;else bk()}).catch(bk)}return t}
 const svgUrl=t=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(t).replace(/'/g,'%27');
 const FU={},FUR={};const PACKS={},loadPack=u=>PACKS[u]||(PACKS[u]=fetch(u).then(r=>r.ok?r.json():{}).catch(()=>({})).then(o=>{setTimeout(()=>{delete PACKS[u]},4000);return o}));const fileSrc=p=>FU[p]||(FU[p]=PKP[p]?loadPack(PKP[p]).then(o=>o[p]?(FUR[p]=o[p]):null):fetch(p).then(r=>r.ok?r.blob():Promise.reject(new Error(p))).then(b=>FUR[p]=URL.createObjectURL(b)).catch(()=>null));
 const mSrc=(f,k)=>f.m&&f.m.tex[k]?fileSrc(f.m.dir+f.m.tex[k]):null;
@@ -1378,9 +1415,15 @@ let dls=null;try{window.claude?.use('downloads').then(d=>dls=d).catch(()=>{})}ca
 const fsave=async(n,d)=>{if(!dls)return msg('Download ist hier nicht verfügbar.');try{await dls.save({filename:n,data:d})}catch(e){msg('Download abgebrochen.')}};
 const stepName=()=>{try{return JSON.parse(localStorage.getItem('rd1')).rack.step.name}catch(e){return null}};
 const fn=()=>(rack.name||'rack').replace(/[^\w-]+/g,'_');
-$('#xj').onclick=()=>{syncR();const used=new Set(racks.flatMap(r=>r.items).map(i=>i.def).concat(custom.map(c=>c.id))),imgs={};Object.entries(IMG).forEach(([k,v])=>{if(used.has(k)||racks.some(r=>r.items.some(i=>(i.mods||[]).some(m=>m.d==k)||(i.cvs||[]).some(c=>c.d==k)))){const o={};['f','r','a','b','t'].forEach(s=>{if(v[s])o[s]=v[s]});imgs[k]=o}});fsave((PRJ.name?prjFile():racks.length>1?'Schraenke':fn())+'.json',JSON.stringify({prj:PRJ,rack,items,custom,nid,imgs,wov,racks,ai,cables,ports:PORTS,exts:EXTS,pos:PPOS}))};
+/* STEP-Dateien der Schränke ins Projekt-JSON packen (gzip + Base64) bzw. beim Import wieder ablegen */
+const b64e=u=>{let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)},b64d=t=>{const s=atob(t),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u};
+async function stepPack(){const out={};let gz=false;try{await dmScript('lib/fflate.js');gz=typeof fflate!='undefined'&&!!fflate.gzipSync}catch(e){}
+for(const r of racks){const st=r.rack.step;if(!st)continue;const k=st.key||'step';if(out[k])continue;try{let b=await idb('readonly',x=>x.get(k));if(!b)continue;b=b instanceof Uint8Array?b:new Uint8Array(b.buffer||b);out[k]={name:st.name||'',gz,data:b64e(gz?fflate.gzipSync(b,{level:6}):b)}}catch(e){}}return out}
+async function stepUnpack(S){if(!S||typeof S!='object')return 0;let n=0,needGz=Object.values(S).some(v=>v&&v.gz);if(needGz)try{await dmScript('lib/fflate.js')}catch(e){return 0}
+for(const[k,v]of Object.entries(S)){if(!/^step/.test(k)||!v||typeof v.data!='string')continue;try{let b=b64d(v.data);if(v.gz)b=fflate.gunzipSync(b);await idb('readwrite',x=>x.put(b,k));delete STP[k];n++}catch(e){}}return n}
+$('#xj').onclick=async()=>{syncR();let steps={};if(racks.some(r=>r.rack.step)){msg('STEP-Dateien werden ins JSON gepackt …');steps=await stepPack()}const used=new Set(racks.flatMap(r=>r.items).map(i=>i.def).concat(custom.map(c=>c.id))),imgs={};Object.entries(IMG).forEach(([k,v])=>{if(used.has(k)||racks.some(r=>r.items.some(i=>(i.mods||[]).some(m=>m.d==k)||(i.cvs||[]).some(c=>c.d==k)))){const o={};['f','r','a','b','t'].forEach(s=>{if(v[s])o[s]=v[s]});imgs[k]=o}});fsave((PRJ.name?prjFile():racks.length>1?'Schraenke':fn())+'.json',JSON.stringify({prj:PRJ,rack,items,custom,nid,imgs,wov,racks,ai,cables,ports:PORTS,exts:EXTS,pos:PPOS,steps}));const ns=Object.keys(steps).length;if(ns)msg(ns+(ns==1?' STEP-Datei':' STEP-Dateien')+' im JSON enthalten.')};
 $('#ij').onclick=()=>$('#ijf').click();
-$('#ijf').onchange=async e=>{try{const s=JSON.parse(await e.target.files[0].text());if(!s||!s.rack||!Array.isArray(s.items))throw 0;const nc=s.custom||[];const okD=i=>lib0.concat(nc).some(x=>x.id==i.def),src=Array.isArray(s.racks)&&s.racks.length?s.racks:[{rack:s.rack,items:s.items}];racks=src.map(r=>({rack:Object.assign({name:'Rack 1',u:12,d:800,w:600,svg:null},r.rack),items:mig(r.items).filter(okD),hid:!!r.hid}));ai=Math.min(Math.max(0,s.ai|0),racks.length-1);rack=racks[ai].rack;items=racks[ai].items;cables=Array.isArray(s.cables)?s.cables:[];if(s.ports&&typeof s.ports=='object')PORTS=Object.assign({},s.ports);EXTS=Array.isArray(s.exts)?s.exts:[];if(s.pos&&typeof s.pos=='object')PPOS=s.pos;setTimeout(migFront,0);const okI=u=>typeof u=='string'&&/^data:image\//.test(u)&&!/['"]/.test(u);if(s.imgs&&typeof s.imgs=='object')Object.entries(s.imgs).forEach(([k,v])=>{['f','r','a','b','t'].forEach(sd=>{if(v&&okI(v[sd]))setImg(k,sd,v[sd])})});custom=nc;wov=s.wov||{};nid=Math.max(s.nid||1,...racks.flatMap(r=>r.items).map(i=>+i.id+1||1));si=null;$('#rn').value=rack.name;$('#ru').value=rack.u;$('#rd').value=rack.d;$('#rf').value=rack.fo??45;$('#ro').value=rack.ro??45;$('#rgap').textContent='Abstand zwischen den 19″-Ebenen: '+(rack.d-(rack.fo??45)-(rack.ro??45))+' mm';$('#rw').value=rack.w;drawLib();upd();stepUI();preset(vp);msg('Import ok.');prjSet((s.prj&&typeof s.prj.name=='string'&&s.prj.name)||String((e.target.files[0]||{}).name||'').replace(/\.json$/i,''));prjClose();loadSteps().then(m=>{if(m.length)msg('Import ok. STEP-Dateien stecken nicht im JSON: bitte für Schränke mit STEP-Modell die Datei erneut importieren.')})}catch(x){msg('Datei ungültig.')}};
+$('#ijf').onchange=async e=>{try{const s=JSON.parse(await e.target.files[0].text());if(!s||!s.rack||!Array.isArray(s.items))throw 0;const nc=s.custom||[];const okD=i=>lib0.concat(nc).some(x=>x.id==i.def),src=Array.isArray(s.racks)&&s.racks.length?s.racks:[{rack:s.rack,items:s.items}];racks=src.map(r=>({rack:Object.assign({name:'Rack 1',u:12,d:800,w:600,svg:null},r.rack),items:mig(r.items).filter(okD),hid:!!r.hid}));ai=Math.min(Math.max(0,s.ai|0),racks.length-1);rack=racks[ai].rack;items=racks[ai].items;cables=Array.isArray(s.cables)?s.cables:[];if(s.ports&&typeof s.ports=='object')PORTS=Object.assign({},s.ports);EXTS=Array.isArray(s.exts)?s.exts:[];if(s.pos&&typeof s.pos=='object')PPOS=s.pos;setTimeout(migFront,0);const okI=u=>typeof u=='string'&&/^data:image\//.test(u)&&!/['"]/.test(u);if(s.imgs&&typeof s.imgs=='object')Object.entries(s.imgs).forEach(([k,v])=>{['f','r','a','b','t'].forEach(sd=>{if(v&&okI(v[sd]))setImg(k,sd,v[sd])})});custom=nc;wov=s.wov||{};nid=Math.max(s.nid||1,...racks.flatMap(r=>r.items).map(i=>+i.id+1||1));si=null;$('#rn').value=rack.name;$('#ru').value=rack.u;$('#rd').value=rack.d;$('#rf').value=rack.fo??45;$('#ro').value=rack.ro??45;$('#rgap').textContent='Abstand zwischen den 19″-Ebenen: '+(rack.d-(rack.fo??45)-(rack.ro??45))+' mm';$('#rw').value=rack.w;drawLib();upd();stepUI();preset(vp);msg('Import ok.');prjSet((s.prj&&typeof s.prj.name=='string'&&s.prj.name)||String((e.target.files[0]||{}).name||'').replace(/\.json$/i,''));prjClose();stepUnpack(s.steps).then(ns=>loadSteps().then(m=>{if(m.length)msg('Import ok. Für einige Schränke fehlt die STEP-Datei im JSON: bitte dort die Datei erneut importieren.');else if(ns)msg('Import ok, '+ns+(ns==1?' STEP-Datei':' STEP-Dateien')+' übernommen.');stepUI()}))}catch(x){msg('Datei ungültig.')}};
 $('#xp').onclick=()=>{R.render(sc,cam);cv.toBlob(b=>fsave(fn()+'.png',b))};
 $('#xc').onclick=()=>{const m={};items.forEach(i=>{const f=def(i.def);(m[f.id]=m[f.id]||{f,n:0}).n++;(i.mods||[]).forEach(q=>{const md=def(q.d);if(md)(m[md.id]=m[md.id]||{f:md,n:0}).n++});(i.cvs||[]).concat(pciAll(i)).forEach(q=>{const md=def(q.d);if(md)(m[md.id]=m[md.id]||{f:md,n:0}).n++})});let t='Gerät;Anzahl;HE je Gerät;Breite;Tiefe mm;kg gesamt;Watt gesamt\n';Object.values(m).forEach(({f,n})=>t+=['"'+f.name.replace(/"/g,'""')+'"',n,f.ym?'Modul':f.cv?'Converter':f.pc?'PCIe-Karte':f.aqc?'Karte':f.u,f.ym?'in RFR '+f.ym.t:f.cv?'in Rackwanne':f.pc?'im PC-Gehäuse':f.aqc?'im Aquilon':FR[WD(f)],f.d,((f.k||0)*n).toFixed(1).replace('.',','),Math.round((f.p||0)*n)].join(';')+'\n');{const n=rackScrews(items);if(n)t+=`"Rackschrauben M6 x 16 (Richtwert)";${n};;;;;\n"Käfigmuttern M6 (Richtwert)";${n};;;;;\n"Kunststoffscheiben M6 (Richtwert)";${n};;;;;\n`}{const L=[];racks.forEach((r,ri)=>(ri==ai?items:r.items).forEach(i=>{if(i.uid){const f=def(i.def);L.push([i.uid,f?f.name:'',r.rack.name||'Schrank '+(ri+1),i.b,i.s=='r'?'hinten':'vorne',i.lbl||''])}}));if(L.length){L.sort((a,b)=>COL.compare(a[0],b[0]));t+='\nID;Gerät;Schrank;HE;Seite;Bezeichnung\n'+L.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\n')+'\n'}}fsave(fn()+'-stueckliste.csv','\ufeff'+t)};
 
@@ -1459,9 +1502,11 @@ const n=doc.getNumberOfPages();for(let p=1;p<=n;p++){doc.setPage(p);doc.setFontS
 await fsave((vis.length>1?'Schraenke':fn())+'.pdf',doc.output('blob'));msg('PDF erstellt.')}
 catch(e){msg(e.message||'PDF-Export fehlgeschlagen.')}
 finally{R.setPixelRatio(uiDpr());racks.forEach((r,j)=>r.hid=st.hid[j]);gr.visible=gv;selRack(st.ai);vp=st.vp;th=st.th;ph=st.ph;rr=st.rr;tg.copy(st.tg);rs();bt.disabled=false}};
+try{BOOT.set('Planer wird gestartet …')}catch(e){}
 drawLib();preset('i');upd();rs();loop();stepUI();
-loadImgs().then(l=>{l.forEach(([k,v])=>{const i=k.lastIndexOf('|'),id=k.slice(4,i),sd=k.slice(i+1);(IMG[id]=IMG[id]||{})[sd]=v;IMG[id].v=++imgV});if(l.length){drawLib();upd()}});
-if(stepKeys().size)loadSteps().then(()=>preset(vp));
+BOOT.track(loadImgs(),'Eigene Bilder werden geladen …').then(l=>{l.forEach(([k,v])=>{const i=k.lastIndexOf('|'),id=k.slice(4,i),sd=k.slice(i+1);(IMG[id]=IMG[id]||{})[sd]=v;IMG[id].v=++imgV});if(l.length){drawLib();upd()}});
+if(stepKeys().size)BOOT.track(loadSteps(),'STEP-Modelle werden geladen …').then(()=>preset(vp),()=>{});
+requestAnimationFrame(()=>requestAnimationFrame(()=>{BOOT.main=true;BOOT.ui()}));
 
 /* ===== Verkabelung (Schritt 1): Anschlüsse je Gerätetyp, Kabel Port→Port, Rückansicht, Kabelliste ===== */
 var cabOn=false,cabPend=null,cabSel=null,cabDev=null,cabEd=false,peQ='',peC='Im Plan',peId=null;
