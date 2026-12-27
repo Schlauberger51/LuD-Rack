@@ -1,15 +1,17 @@
 {
- "version": "1.3.3",
+ "version": "1.3.4",
  "shell": "1.2.0",
  "notes": [
-  "Kabel können den Schrank oben durchs Dach oder unten durch den Boden verlassen",
-  "yEd-Import: vorhandene externe Geräte zuordnen, Geräte ohne Treffer werden ignoriert"
+  "Kabel zwischen zwei Schränken: Seite (links/rechts) und Weg (oben/unten) lassen sich jetzt für jeden Schrank einzeln einstellen",
+  "Verkabelungszeichnung und 3D-Ansicht zeigen die getrennte Führung",
+  "CEE-Stecker und -Kupplungen (rot 400 V, blau 230 V, 16 bis 125 A) werden in 3D passend dargestellt",
+  "Kabelliste: Felder für die Führung sind kompakter"
  ],
- "ref": "15bcc21029fadd04e84a45cda9cc0cf55b89f314",
+ "ref": "d7d08dc39b768139f68c94c74544e0d7972e82dd",
  "files": {
   "index.html": {
-   "sha256": "d2855f881a63ff1a57c42f732c4301f7a34e790d8c87d0fa1614284e5dceca11",
-   "size": 1060573
+   "sha256": "930f50d4c107c7650b1670aab859c94a51dbe7e0c98322cfeb20088470fccac5",
+   "size": 1065981
   },
   "lib/fflate.js": {
    "sha256": "7c685a896da21cda061a56a614d63004fff5ca6b65eec63bf40cb275db4c6c1b",

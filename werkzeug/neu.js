@@ -110,9 +110,9 @@ const pos={};let L0=26,R1=W-46;box.querySelectorAll('.pt').forEach(s=>{const r=s
 pos[epKey(JSON.parse(s.dataset.pe))]={x:r.right-R0.left+1,cx:r.left-R0.left+r.width/2,y:Math.min(y+r.height/2,d.bottom-R0.top-2),t:Math.min(y,d.bottom-R0.top-8),e:d.bottom-R0.top+.5};if(s.classList.contains('used'))s.style.color=uiInk(getComputedStyle(s).getPropertyValue('--pc').trim())});
 let nl=0,nr=0,g='';const lane=l=>l?Math.max(3,L0-4-(nl++%9)*2.2):Math.min(W-3,R1+6+(nr++%14)*2.7),n1=v=>Math.round(v*10)/10,
 lab=(c,P,s)=>`<text x="${n1(P.cx)}" y="${n1(P.t-3)}" text-anchor="middle">${esc(c.no)}${s||''}</text>`;
-cables.forEach(c=>{const A=pos[epKey(c.a)],B=pos[epKey(c.b)];if(!A&&!B)return;const l=((c.rt=='l'||c.rt=='r')?c.rt:c.t=='Strom'?crtR(ai).pw:crtR(ai).sg)=='l',x=n1(lane(l)),
+cables.forEach(c=>{const A=pos[epKey(c.a)],B=pos[epKey(c.b)];if(!A&&!B)return;/* Kabel zwischen zwei Schränken: am zweiten Ende gilt dessen eigene Einstellung */const rt=!A&&c.rtb!==undefined?c.rtb:c.rt,ex=!A&&c.exb!==undefined?c.exb:c.ex,l=((rt=='l'||rt=='r')?rt:c.t=='Strom'?crtR(ai).pw:crtR(ai).sg)=='l',x=n1(lane(l)),
 leg=P=>`${n1(P.cx)},${n1(P.y)} ${n1(P.x)},${n1(P.y)} ${n1(P.x)},${n1(P.e)} ${x},${n1(P.e)}`;let p,t;
-if(A&&B){p=leg(A)+' '+leg(B).split(' ').reverse().join(' ');t=lab(c,A)+lab(c,B)}else{const P=A||B,dn=((c.ex=='o'||c.ex=='u')?c.ex:crtR(ai).out)=='u';p=leg(P)+` ${x},${dn?H-2:2}`;t=lab(c,P,dn?(l?' ↙':' ↘'):(l?' ↖':' ↗'))}
+if(A&&B){p=leg(A)+' '+leg(B).split(' ').reverse().join(' ');t=lab(c,A)+lab(c,B)}else{const P=A||B,dn=((ex=='o'||ex=='u')?ex:crtR(ai).out)=='u';p=leg(P)+` ${x},${dn?H-2:2}`;t=lab(c,P,dn?(l?' ↙':' ↘'):(l?' ↖':' ↗'))}
 g+=`<g data-k="${esc(c.id)}"><polyline class="h" points="${p}"/><polyline class="l" points="${p}" stroke="${esc(c.col)}"${A&&B?'':' stroke-dasharray="5 3"'}/>${t}</g>`});sv.innerHTML=g;uiMark()};
 /* gezeigtes oder gewähltes Kabel hervorheben, die übrigen zurücknehmen */
 function uiMark(){const sv=$('#cbs');if(!sv)return;const k=uiHov!=null?uiHov:cabSel;let hit=false;sv.querySelectorAll('g').forEach(e=>{const on=k!=null&&e.dataset.k==String(k);e.classList.toggle('hl',on);if(on){hit=true;sv.appendChild(e)}});sv.classList.toggle('foc',hit);sv.classList.toggle('nr',uiNr)}
