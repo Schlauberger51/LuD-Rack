@@ -1,17 +1,18 @@
 {
- "version": "1.2.4",
+ "version": "1.2.5",
  "shell": "1.2.0",
  "notes": [
-  "Neu: Rittal PDU DK 7979.434, senkrecht im Seitenraum",
-  "Neu: zwei Lindy USB-Hubs und ein Tischnetzteil 12 V",
-  "12-V-Geräte: Steckernetzteile und passende Stecker in 3D",
-  "Stromkabel zwischen Netzteil und Gerät werden automatisch erkannt"
+  "Geräte tauschen, nach vorne oder hinten setzen und in andere Schränke verschieben",
+  "Green-GO X-Serie in 3D mit Bedienelementen, Rückseiten und Anschlüssen",
+  "yellobrik OSP 1812 und OTX/ORX/OTR 1A41/1A42 im RFR 1018 in 3D",
+  "Verkabeln: „Nach“ zeigt nur Geräte mit passendem freiem Anschluss",
+  "Neue Standard-Kabelfarben"
  ],
- "ref": "c5a9d88b3e007d1bb32fcbd07da2431e5a2b458f",
+ "ref": "2bc14aa995e397cf4230b98a103c07f928aa1769",
  "files": {
   "index.html": {
-   "sha256": "6b902c9b6204de04d0a5ca6413ea6a137cd01e6801fb56389fa8c51db6697d24",
-   "size": 828044
+   "sha256": "42d4aa3b77a07285544f19da5d16b491897c40ac33974a04e82d01f35ea841ac",
+   "size": 1016937
   },
   "lib/fflate.js": {
    "sha256": "7c685a896da21cda061a56a614d63004fff5ca6b65eec63bf40cb275db4c6c1b",
@@ -498,8 +499,8 @@
    "size": 59567
   },
   "models/packs/green-go.json": {
-   "sha256": "5d73f7bf29f43401c3883bb7b8041a4200a058443eb9bc63de93eb6e97c84d04",
-   "size": 335135
+   "sha256": "62d28b3cd8d8ad231d4af7030a9403b7f664640e31666e46c841acc1d9c83c1c",
+   "size": 376551
   },
   "models/packs/klein-2.json": {
    "sha256": "5287ecd532afa7a9735f1dceceffc67ece299362ae95de550a94ed9fd4833837",
