@@ -105,3 +105,13 @@ body.big #big{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right
 .cbl select:is([data-cf=rt],[data-cf=rtb],[data-cf=ex],[data-cf=exb]){font-size:11.5px;padding-left:5px;padding-right:2px;margin-left:0!important}
 .cbl td small{max-width:56px;overflow:hidden;text-overflow:ellipsis}
 .cbl select[data-cf=t]{width:80px}.cbl input[data-cf=len]{width:48px!important}
+/* Etiketten drucken */
+#etk{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px}
+#etk>div{background:var(--card);color:var(--fg);border:1px solid var(--bd);border-radius:12px;box-shadow:0 18px 50px rgba(0,0,0,.4);width:min(880px,100%);max-height:100%;display:flex;flex-direction:column;padding:16px 18px;box-sizing:border-box}
+#etk h2{margin:0 0 6px;font-size:18px}#etks{margin:0 0 12px;font-size:13px;color:var(--mu)}#etks.ok{color:var(--fg)}#etks.ok:before{content:"● ";color:#1f9d55}#etks.bad{color:var(--bad)}
+.etkg{display:grid;grid-template-columns:270px 1fr;gap:18px;min-height:0;flex:1;overflow:hidden}.etko{display:flex;flex-direction:column;gap:10px;overflow:auto;padding:2px}
+.etko label{display:block;font-size:12.5px;color:var(--mu);margin:0}.etko label[hidden]{display:none}.etko select,.etko input:not([type=checkbox]),.etko textarea{display:block;width:100%;box-sizing:border-box;margin:3px 0 0;font-size:13px}.etko label.ck{display:flex;gap:6px;align-items:center;color:var(--fg);font-size:13px}.etko label.ck[hidden]{display:none}.etko .ck input{margin:0;width:auto}
+.etkv{min-height:220px;overflow:auto;background:var(--sc);border-radius:8px;padding:12px}#etkn{font-size:13px;font-weight:600;margin-bottom:10px}#etkp small{display:block;color:var(--mu);font-size:11px;margin:3px 0 10px}
+.etkl{position:relative;display:flex;align-items:center;width:max-content;height:calc(var(--h)*3.2px);background:#fff;border-radius:2px;padding:0 6.4px;box-shadow:0 1px 3px rgba(0,0,0,.3)}.etkl canvas{display:block;height:auto}.etkl i{position:absolute;top:0;bottom:0;border-left:1px dashed #9aa3b5}
+.etkb{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}.etkb button:disabled{opacity:.45}
+@media(max-width:700px){.etkg{grid-template-columns:1fr;overflow:auto}.etko{overflow:visible}.etkv{overflow:auto}}
