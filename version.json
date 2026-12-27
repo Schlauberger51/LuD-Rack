@@ -1,15 +1,15 @@
 {
- "version": "1.2.7",
+ "version": "1.2.8",
  "shell": "1.2.0",
  "notes": [
-  "STEP-Schränke: Türen öffnen, Türen und Wände einzeln ausblenden",
-  "Maße, Höheneinheiten und 19″-Ebenen werden beim STEP-Import automatisch übernommen"
+  "Eigene Kabelfarben bleiben erhalten: Die App fragt, bevor sie umfärbt",
+  "Ladebildschirm auch beim Öffnen und Anlegen von Projekten"
  ],
- "ref": "9711e92aefe02f4573afc495e4d0fe9fa8cde282",
+ "ref": "3da0abc935c9985a21910a293f362d6d83fa4819",
  "files": {
   "index.html": {
-   "sha256": "2b77519b911b1214907841b7aa6f01da911f8b158326e65bab20b57ceb485345",
-   "size": 1031155
+   "sha256": "7088a6a123df4e26990852c76803c15dd80c1a38cf0cf7f070bb71b93e1c37a8",
+   "size": 1035108
   },
   "lib/fflate.js": {
    "sha256": "7c685a896da21cda061a56a614d63004fff5ca6b65eec63bf40cb275db4c6c1b",
