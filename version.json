@@ -1,18 +1,15 @@
 {
- "version": "1.3.0",
+ "version": "1.3.1",
  "shell": "1.2.0",
  "notes": [
-  "Verkabelung aufgeräumt: Kabel laufen am Rand, Nummern erscheinen beim Zeigen",
-  "Kabel schneller anlegen: Suche, Gerät und Port in einer Zeile",
-  "Geräteknöpfe geordnet, abgeschnittene Texte behoben",
-  "Anschlüsse: Hinweis auf nicht übernommene Änderungen",
-  "Handy: Rack steht oben und bleibt sichtbar"
+  "Kabelnummern stehen in 3D auf dem Kabel",
+  "3D: näher heranzoomen, Doppelklick fährt an die Stelle heran"
  ],
- "ref": "89da1d072aa73d004e88fabc7795c8ae732d2bb4",
+ "ref": "0912a73f67d13fc391b6625e9cfaa40b8902cdc0",
  "files": {
   "index.html": {
-   "sha256": "26064c250f5b4ad1b9dc80498ff5670d39ff92514fad9bd5a68bb7d6026a080d",
-   "size": 1049110
+   "sha256": "6309aacae3503afd5301242490512ae9b16dc9064f5cbd28c77dee3d4974c450",
+   "size": 1053190
   },
   "lib/fflate.js": {
    "sha256": "7c685a896da21cda061a56a614d63004fff5ca6b65eec63bf40cb275db4c6c1b",

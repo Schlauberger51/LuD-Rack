@@ -56,6 +56,8 @@ rep("(!isTray(cf)&&!cf.fr?dmPanel(cf):'')+(cf.fr?frPanel","(!isTray(cf)&&!cf.fr?
 # Kürzere Texte, damit nichts abgeschnitten wird (fehlt eine Stelle in der Quelle, bleibt der alte Text)
 s=s.replace('In anderen Schrank verschieben …','Schrank wechseln …')
 s=s.replace('🔍 Gerät suchen (Name, ID, HE …)','🔍 Suchen …')
+# 3D: näher heran, damit die Kabelnummern lesbar werden
+s=s.replace('clampR=v=>Math.min(12,Math.max(.5,v))','clampR=v=>Math.min(12,Math.max(.12,v))')
 s=re.sub(r'(<input id="lq"[^>]*placeholder=")[^"]*','\\1Gerät oder Modell suchen …',s,count=1)
 # Bibliothek: Name als eigene Zeile
 rep("""</i>${esc(x.name)}${x.desc?' <small""","""</i><span class="nm">${esc(x.name)}${x.desc?' <small""")

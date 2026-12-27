@@ -130,3 +130,23 @@ $('#bk').onclick=()=>{si=null;cvSel=null;upd()};
 $('#cab').addEventListener('pointerover',e=>{const d=e.target.closest('.cbd');document.querySelectorAll('.cbd.op').forEach(x=>{if(x!=d)x.classList.remove('op')});const b=d&&d.querySelector('.cbp');if(b&&b.scrollHeight>b.clientHeight+3)d.classList.add('op')});
 /* Kabelführung einklappbar, auf dem Handy anfangs zu */
 {const c=$('#crt'),d=document.createElement('details');d.id='crtd';d.open=!matchMedia('(max-width:900px)').matches;d.innerHTML='<summary>Kabelführung einstellen</summary>';c.before(d);d.append(c)}
+/* ===== Kabelnummern in 3D: auf den Kabelmantel gedruckt, Schrift passt auf den Kabeldurchmesser ===== */
+function uiCabLab(o,c){const G=o.geometry,q=G.parameters,no=String(c.no||'').trim().slice(0,16);if(!no||!q||!q.path)return;const N=q.tubularSegments,r=q.radius,TOT=q.path.getLength(),P=[];for(let k=0;k<=N;k++)P.push(q.path.getPointAt(k/N));
+/* gerade Stücke des gezeichneten Schlauchs zusammenfassen */
+const runs=[];let a=P[0],b=P[1],s0=0,len=a.distanceTo(b),d=b.clone().sub(a).normalize();const add=()=>{if(len>0)runs.push({a,d:d.clone(),len,s0})};for(let k=2;k<=N;k++){const l=P[k-1].distanceTo(P[k]),e=P[k].clone().sub(P[k-1]).normalize();if(e.dot(d)>.9999)len+=l;else{add();s0+=len;a=P[k-1];d=e;len=l}}add();
+const cw=Math.round(no.length*29+14),ha=Math.PI*r,L=cw/64*ha,ST=95*K,EN=50*K,R2=r*1.05,pos=[],uv=[],ix=[],Y=new THREE.Vector3(0,1,0),SG=6;
+const patch=(m,ax)=>{const vert=Math.abs(ax.y)>.8,n0=vert?new THREE.Vector3(0,0,1):new THREE.Vector3().crossVectors(ax,Y).normalize();[1,-1].forEach(sg=>{const n=n0.clone().multiplyScalar(sg);n.addScaledVector(ax,-n.dot(ax)).normalize();
+const rd=ax.clone();if(vert){if(rd.y<0)rd.negate()}else if(new THREE.Vector3().crossVectors(Y,n).dot(rd)<0)rd.negate();const up=new THREE.Vector3().crossVectors(n,rd),b0=pos.length/3;
+for(let j=0;j<=SG;j++){const t=(j/SG-.5)*Math.PI,x=n.clone().multiplyScalar(Math.cos(t)*R2).addScaledVector(up,Math.sin(t)*R2);[-.5,.5].forEach((h,i)=>{const p=m.clone().add(x).addScaledVector(rd,h*L);pos.push(p.x,p.y,p.z);uv.push(i,j/SG)})}
+for(let j=0;j<SG;j++){const k=b0+j*2;ix.push(k,k+1,k+3,k,k+3,k+2)}})};
+let last=-1e9;runs.forEach(u=>{const f=u.len-L;if(f<K)return;const lo=Math.max(L/2,EN+L/2-u.s0),hi=Math.min(u.len-L/2,TOT-EN-L/2-u.s0);if(hi<lo)return;const cnt=Math.max(1,Math.floor((hi-lo)/ST)+1),gap=cnt>1?(hi-lo)/(cnt-1):0;if(cnt==1&&u.s0+(lo+hi)/2-last<40*K)return;
+for(let k=0;k<cnt;k++){const x=cnt==1?(lo+hi)/2:lo+k*gap;patch(u.a.clone().addScaledVector(u.d,x),u.d);last=u.s0+x}});if(!pos.length)return;
+const g2=new THREE.BufferGeometry();g2.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g2.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g2.setIndex(ix);const ink=uiInk(String(c.col||'#888888').toLowerCase()),
+t=tex('kl|'+no+'|'+ink,cw,64,(x,w,h)=>{x.clearRect(0,0,w,h);x.fillStyle=ink;x.font='700 46px ui-monospace,Menlo,Consolas,monospace';x.textAlign='center';x.textBaseline='middle';x.fillText(no,w/2,h/2+2,w-6)});t.anisotropy=Math.min(8,R.capabilities?R.capabilities.getMaxAnisotropy():1);
+const m=new THREE.Mesh(g2,new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,opacity:o.material.opacity,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));m.userData.cab=c.id;g.add(m)}
+{const f=buildCables3D;buildCables3D=function(){const n0=g.children.length;f();if(!c3dOn||R.no3d)return;const by=new Map(cables.map(c=>[c.id,c]));g.children.slice(n0).forEach(o=>{if(o.isMesh&&o.geometry.type=='TubeGeometry'&&by.has(o.userData.cab))try{uiCabLab(o,by.get(o.userData.cab))}catch(e){console.warn('Kabelnummer',e)}})}}
+if(c3dOn&&cables.length)build();
+/* Doppelklick in 3D: an die Stelle heranfahren (Kabelnummern lesen), „⟲“ setzt die Kamera zurück */
+cv.addEventListener('dblclick',e=>{if(uiPause||R.no3d)return;const r=cv.getBoundingClientRect(),q=new THREE.Raycaster();q.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),cam);
+const H=q.intersectObjects(g.children,true).filter(h=>h.object.visible&&!(h.object.material&&h.object.material.transparent&&h.object.material.opacity<.6&&!h.object.userData.cab)),h=H.find(h=>h.object.userData.cab&&h.distance<H[0].distance+.03)||H[0];if(!h)return;
+const p0=tg.clone(),r0=rr,p1=h.point.clone(),r1=clampR(h.object.userData.cab?.2:Math.min(rr,.7)),t0=performance.now(),still=matchMedia('(prefers-reduced-motion:reduce)').matches;(function go(){const t=still?1:Math.min(1,(performance.now()-t0)/350),k=t*t*(3-2*t);tg.lerpVectors(p0,p1,k);rr=r0+(r1-r0)*k;uiWake=performance.now()+400;if(t<1)requestAnimationFrame(go)})()});
