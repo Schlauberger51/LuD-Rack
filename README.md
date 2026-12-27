@@ -8,6 +8,7 @@ Planungsprogramm für 19″-Racks: Schränke bestücken, verkabeln und in 3D ans
 - **Bibliothek:** rund 700 Einträge, viele mit Front- und Rückseitenfoto, über 90 mit detailliertem 3D-Modell
 - **Rackwannen:** Converter und andere Kleingeräte in Wannen und Rahmen einplanen
 - **Verkabeln:** Kabel zwischen Anschlüssen ziehen und als Kabelliste bearbeiten
+- **Etiketten:** Kabelnummern, Gerätenamen und eigene Texte auf dem Brother PT-P700 drucken
 - **Anschlüsse:** Buchsen je Gerät festlegen und auf dem Foto positionieren
 - **3D-Ansicht:** drehen, zoomen, Kabel einblenden, eigene Schränke als STEP oder SVG importieren
 - **Export:** PDF, Stückliste als CSV, 3D-Bild als PNG, Projekt als JSON
@@ -38,6 +39,16 @@ Die Programme sind nicht bei Apple oder Microsoft signiert. Beim ersten Start er
 2. Die `.exe` im entpackten Ordner starten.
 3. Bei der Warnung auf „Weitere Informationen → Trotzdem ausführen“ klicken.
 
+## Etiketten drucken
+
+Unterstützt wird der Brother PT-P700 am USB-Anschluss. Das Fenster öffnet sich über „Etiketten drucken“ in der Kabelliste oder im Menü „Export“. Nötig ist ein Programm-Download ab Version 1.3.6, das automatische Update älterer Programme reicht dafür nicht.
+
+- **Mac:** Der Drucker wird direkt angesprochen, das eingelegte Band wird erkannt.
+- **Windows 11:** Der Druckertreiber von Brother muss installiert sein. Die Bandbreite wird von Hand eingestellt.
+- Der Modus „Editor Lite“ muss aus sein: Taste am Drucker gedrückt halten, bis ihr grünes Licht ausgeht.
+
+Es gibt drei Formen: Fahne, Wickel und gerades Etikett. Die App merkt sich, welche Kabelnummern schon gedruckt sind.
+
 ## Updates
 
 Das Programm sucht beim Start und danach alle vier Stunden nach einer neuen Version. Von Hand geht es im Menü über „Nach Updates suchen …“.
@@ -66,6 +77,7 @@ Für Sicherungskopien oder den Wechsel zwischen Mac und Windows das Projekt als 
 | Projekt sichern | `⌘ S` | `Strg S` |
 | Projekt laden | `⌘ O` | `Strg O` |
 | Als PDF exportieren | `⌘ P` | `Strg P` |
+| Etiketten drucken | `⇧ ⌘ P` | `Strg Umschalt P` |
 
 ## Hinweise
 
