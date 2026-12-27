@@ -1,15 +1,16 @@
 {
- "version": "1.3.1",
+ "version": "1.3.2",
  "shell": "1.2.0",
  "notes": [
-  "Kabelnummern stehen in 3D auf dem Kabel",
-  "3D: näher heranzoomen, Doppelklick fährt an die Stelle heran"
+  "Verkabelung: doppelte Kabel finden und aufräumen",
+  "3D: Kabel laufen gebündelt vom Gerät zum Kabelkanal",
+  "Kabelnummern in 3D sind im Bündel versetzt"
  ],
- "ref": "0912a73f67d13fc391b6625e9cfaa40b8902cdc0",
+ "ref": "294d6828102a87064d64a70c8aebdb8c02fe703a",
  "files": {
   "index.html": {
-   "sha256": "6309aacae3503afd5301242490512ae9b16dc9064f5cbd28c77dee3d4974c450",
-   "size": 1053190
+   "sha256": "efe0b33fd36c6c34420cc7e6ffaca1950c488dde49cd771807acdc4a1f7a3bf0",
+   "size": 1058482
   },
   "lib/fflate.js": {
    "sha256": "7c685a896da21cda061a56a614d63004fff5ca6b65eec63bf40cb275db4c6c1b",
