@@ -1,15 +1,16 @@
 {
- "version": "1.2.8",
+ "version": "1.2.9",
  "shell": "1.2.0",
  "notes": [
-  "Eigene Kabelfarben bleiben erhalten: Die App fragt, bevor sie umfärbt",
-  "Ladebildschirm auch beim Öffnen und Anlegen von Projekten"
+  "Kabelführung einstellbar: Strom und Signale links oder rechts, Austritt über dem Schrank",
+  "Führung je Schrank oder je Kabel wählbar",
+  "Kabelliste besser lesbar"
  ],
- "ref": "3da0abc935c9985a21910a293f362d6d83fa4819",
+ "ref": "3dda5560832e1688be7415954efa39fc71b25b76",
  "files": {
   "index.html": {
-   "sha256": "7088a6a123df4e26990852c76803c15dd80c1a38cf0cf7f070bb71b93e1c37a8",
-   "size": 1035108
+   "sha256": "1e84373db6d5a4b9968d0ddde3c2bc435df41ee10b153e1bccc43411112fba6b",
+   "size": 1040774
   },
   "lib/fflate.js": {
    "sha256": "7c685a896da21cda061a56a614d63004fff5ca6b65eec63bf40cb275db4c6c1b",

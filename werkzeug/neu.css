@@ -68,3 +68,8 @@ body.big #bar .seg{order:2}body.big #bar>#pm,body.big #bar>#rv,body.big #bar>lab
 body.big #bar button,body.big #bar>label{min-height:44px;font-size:15px;box-sizing:border-box}body.big #bar>button.ic{width:44px}body.big #bar .seg button{min-height:38px;padding:4px 12px}
 body.big #big{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));padding:4px 16px;font-weight:600}
 }
+/* Kabelliste: Von/Nach lesbar halten, schmale Felder klein; bei wenig Platz waagerecht scrollen */
+.cbl tr[data-cr] td:nth-child(2),.cbl tr[data-cr] td:nth-child(3){min-width:128px}
+.cbl input[data-cf=no]{width:62px}
+.cbl select[data-cf=t]{width:92px}
+.cbl input[data-cf=note]{min-width:90px}

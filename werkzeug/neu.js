@@ -67,10 +67,10 @@ const q=D.t&&D.t.into?$('#el .dev[data-i="'+D.t.into+'"]'):$('#el .row[data-r="'
 document.addEventListener('pointerup',e=>uiDragEnd(e,true));document.addEventListener('pointercancel',e=>uiDragEnd(e,false));
 document.addEventListener('click',e=>{if(drClick){drClick=false;e.stopPropagation();e.preventDefault()}},true);
 /* Rückgängig: Stand nach jeder Speicherung; Bilder und STEP-Dateien liegen getrennt und sind nicht dabei */
-const HI={u:[],r:[],c:null,ai:0,busy:false},uiState=()=>JSON.stringify({p:PRJ,racks,custom,nid:0,wov,cables,ports:PORTS,exts:EXTS,pos:PPOS});
+const HI={u:[],r:[],c:null,ai:0,busy:false},uiState=()=>JSON.stringify({p:PRJ,racks,custom,nid:0,wov,cables,ports:PORTS,exts:EXTS,pos:PPOS,rt:CRT});
 const uiHist=()=>{$('#un').disabled=!HI.u.length;$('#re').disabled=!HI.r.length};
 {const f=saveSt;saveSt=function(){f();if(HI.busy)return;const s=uiState();if(HI.c!==null&&s!==HI.c){HI.u.push([HI.c,HI.ai]);let n=HI.u.reduce((a,x)=>a+x[0].length,0);while(HI.u.length>60||(HI.u.length>1&&n>8e6))n-=HI.u.shift()[0].length;HI.r=[]}HI.c=s;HI.ai=ai;uiHist()}}
-function uiGo(a,b,t){if(!a.length)return;const[s,n]=a.pop();b.push([HI.c,ai]);HI.busy=true;try{const o=JSON.parse(s);PRJ=o.p;custom=o.custom;wov=o.wov;cables=o.cables;PORTS=o.ports;EXTS=o.exts;PPOS=o.pos;racks=o.racks;ai=Math.min(n,racks.length-1);rack=racks[ai].rack;items=racks[ai].items;if(sel&&!def(sel))sel=null;cabSel=cabPend=cabDev=null;const v=[th,ph,rr,tg.clone(),vp];selRack(ai);[th,ph,rr]=v;tg.copy(v[3]);vp=v[4];prjUI();if(pdOn){pvKey='';drawPortEd()}HI.c=s;HI.ai=ai}finally{HI.busy=false}uiHist();msg(t)}
+function uiGo(a,b,t){if(!a.length)return;const[s,n]=a.pop();b.push([HI.c,ai]);HI.busy=true;try{const o=JSON.parse(s);PRJ=o.p;custom=o.custom;wov=o.wov;cables=o.cables;PORTS=o.ports;EXTS=o.exts;PPOS=o.pos;CRT=crtFix(o.rt);racks=o.racks;ai=Math.min(n,racks.length-1);rack=racks[ai].rack;items=racks[ai].items;if(sel&&!def(sel))sel=null;cabSel=cabPend=cabDev=null;const v=[th,ph,rr,tg.clone(),vp];selRack(ai);[th,ph,rr]=v;tg.copy(v[3]);vp=v[4];prjUI();crtUI();if(pdOn){pvKey='';drawPortEd()}HI.c=s;HI.ai=ai}finally{HI.busy=false}uiHist();msg(t)}
 $('#un').onclick=()=>uiGo(HI.u,HI.r,'Rückgängig gemacht.');$('#re').onclick=()=>uiGo(HI.r,HI.u,'Wiederhergestellt.');
 /* Tastatur */
 function uiDup(){const it=items.find(i=>i.id==si);if(!it)return;const f=def(it.def),sw=SW(f);const c=JSON.parse(JSON.stringify(it));delete c.uid;(c.cvs||[]).forEach(q=>delete q.uid);
