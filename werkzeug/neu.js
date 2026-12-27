@@ -112,7 +112,7 @@ let nl=0,nr=0,g='';const lane=l=>l?Math.max(3,L0-4-(nl++%9)*2.2):Math.min(W-3,R1
 lab=(c,P,s)=>`<text x="${n1(P.cx)}" y="${n1(P.t-3)}" text-anchor="middle">${esc(c.no)}${s||''}</text>`;
 cables.forEach(c=>{const A=pos[epKey(c.a)],B=pos[epKey(c.b)];if(!A&&!B)return;const l=((c.rt=='l'||c.rt=='r')?c.rt:c.t=='Strom'?crtR(ai).pw:crtR(ai).sg)=='l',x=n1(lane(l)),
 leg=P=>`${n1(P.cx)},${n1(P.y)} ${n1(P.x)},${n1(P.y)} ${n1(P.x)},${n1(P.e)} ${x},${n1(P.e)}`;let p,t;
-if(A&&B){p=leg(A)+' '+leg(B).split(' ').reverse().join(' ');t=lab(c,A)+lab(c,B)}else{const P=A||B;p=leg(P)+` ${x},2`;t=lab(c,P,l?' ↖':' ↗')}
+if(A&&B){p=leg(A)+' '+leg(B).split(' ').reverse().join(' ');t=lab(c,A)+lab(c,B)}else{const P=A||B,dn=((c.ex=='o'||c.ex=='u')?c.ex:crtR(ai).out)=='u';p=leg(P)+` ${x},${dn?H-2:2}`;t=lab(c,P,dn?(l?' ↙':' ↘'):(l?' ↖':' ↗'))}
 g+=`<g data-k="${esc(c.id)}"><polyline class="h" points="${p}"/><polyline class="l" points="${p}" stroke="${esc(c.col)}"${A&&B?'':' stroke-dasharray="5 3"'}/>${t}</g>`});sv.innerHTML=g;uiMark()};
 /* gezeigtes oder gewähltes Kabel hervorheben, die übrigen zurücknehmen */
 function uiMark(){const sv=$('#cbs');if(!sv)return;const k=uiHov!=null?uiHov:cabSel;let hit=false;sv.querySelectorAll('g').forEach(e=>{const on=k!=null&&e.dataset.k==String(k);e.classList.toggle('hl',on);if(on){hit=true;sv.appendChild(e)}});sv.classList.toggle('foc',hit);sv.classList.toggle('nr',uiNr)}
