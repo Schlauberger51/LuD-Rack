@@ -185,7 +185,7 @@ return B})();</script>
 <label>Versatz X / Y / Z (mm)<span style="display:flex;gap:4px"><input id="sox" type="number" step="5"><input id="soy" type="number" step="5"><input id="soz" type="number" step="5"></span></label>
 <label>Deckkraft<input id="so" type="range" min="0.1" max="1" step="0.05" style="padding:0"></label>
 <label style="display:flex;gap:6px;align-items:center"><input id="sh" type="checkbox" style="width:auto"> Generierten Schrank ausblenden</label><label style="display:flex;gap:6px;align-items:center" title="Die 19″-Schienen aus der STEP-Datei folgen den Feldern „19″-Ebene vorne/hinten“ oben. So lassen sich die Schienen verschieben."><input id="srl" type="checkbox" style="width:auto"> 19″-Schienen mit den 19″-Ebenen verschieben</label><div id="srn" style="font-size:11px;opacity:.7;margin:-2px 0 6px"></div>
-<button id="sm">Breite und Tiefe übernehmen</button></div></details>
+<div id="sparts"></div><button id="sm">Maße aus STEP übernehmen</button></div></details>
 <details class="adv"><summary>Verhalten beim Einsetzen</summary><label style="font-size:12px;margin-top:4px">Schmale Geräte (½, ⅓, ⅔ 19″)<select id="nfm"><option value="ask">Jedes Mal fragen</option><option value="tray">Immer in eine Rackwanne</option><option value="direct">Immer direkt ins Rack</option></select></label></details><details class="adv"><summary>Leistung</summary><label title="Spart Speicher (für iPhone, iPad und Android automatisch an): kleinere Fotos, 3D-Buchsen bei großen Projekten nur am ausgewählten Gerät"><input id="lowm" type="checkbox" style="width:auto"> Sparmodus (weniger Speicher, lädt neu)</label></details></div></aside>
 <main id="mid"><div id="midb"><div class="seg" id="sdg" role="group" aria-label="Montageseite"><button data-s="f">Vorne</button><button data-s="r">Hinten</button></div><select id="sd" hidden><option value="f">Frontseite</option><option value="r">Rückseite</option></select>
 <div id="zoom"><input id="zr" type="range" min="20" max="60" aria-label="Größe der Rack-Ansicht"><button id="zf" title="Rack an die Fensterhöhe anpassen">Einpassen</button></div></div>
@@ -1042,44 +1042,82 @@ async function parseStep(bytes){msg('STEP wird gelesen … (große Dateien brauc
 let oc;try{oc=await loadOcct()}catch(e){throw new Error('Der STEP-Leser konnte nicht geladen werden.')}
 const r=oc.ReadStepFile(bytes,{linearUnit:'millimeter',linearDeflectionType:'bounding_box_ratio',linearDeflection:.002,angularDeflection:.5});
 if(!r||!r.success||!r.meshes||!r.meshes.length)throw new Error('Die STEP-Datei enthält keine lesbare Geometrie.');
-const inner=new THREE.Group(),mc={},stepMats=[];
+const inner=new THREE.Group(),mc={},stepMats=[],MS=[];
 const mat=c=>{const k=c?c.map(v=>Math.round(v*255)).join(','):'-';if(!mc[k]){mc[k]=new THREE.MeshStandardMaterial({color:c?new THREE.Color(c[0],c[1],c[2]):0x9aa3ad,roughness:.6,metalness:.2,side:THREE.DoubleSide});stepMats.push(mc[k])}return mc[k]};
 r.meshes.forEach(m=>{const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(m.attributes.position.array,3));
 if(m.attributes.normal)geo.setAttribute('normal',new THREE.Float32BufferAttribute(m.attributes.normal.array,3));geo.setIndex(m.index.array);if(!m.attributes.normal)geo.computeVertexNormals();
 const base=mat(m.color),bf=m.brep_faces||[],tri=m.index.array.length/3;let material=base;
 if(bf.some(f=>f.color)&&bf.reduce((a,f)=>a+f.last-f.first+1,0)==tri){const ms=[];bf.forEach(f=>{const mm=f.color?mat(f.color):base;let i=ms.indexOf(mm);if(i<0){i=ms.length;ms.push(mm)}geo.addGroup(f.first*3,(f.last-f.first+1)*3,i)});material=ms}
-inner.add(new THREE.Mesh(geo,material))});return{inner,mats:stepMats}}
+const me=new THREE.Mesh(geo,material);MS.push(me);inner.add(me)});
+/* Türen und Wände aus dem Baugruppen-Baum der Datei erkennen (Namen wie „Door“, „Side panel“, „Tür“, „Seitenwand“) */
+const parts=[],walk=n=>{if(!n)return;const nm=String(n.name||'');const k=/(^|[^a-z])(door|t(ü|ue)r)/i.test(nm)?'door':/side ?(panel|wall)|seitenw(a|ä)nd|rear ?(panel|wall)|r(ü|ue)ckwand/i.test(nm)?'side':null;
+if(k){const ix=[],col=q=>{(q.meshes||[]).forEach(i=>ix.push(i));(q.children||[]).forEach(col)};col(n);const ok=ix.filter(i=>MS[i]&&MS[i].userData.pi==null);if(ok.length){const pi=parts.length;parts.push({k,n:nm,ix:ok});ok.forEach(i=>MS[i].userData.pi=pi)}return}(n.children||[]).forEach(walk)};walk(r.root);
+return{inner,mats:stepMats,parts}}
 /* 19″-Schienen in der STEP-Datei erkennen (hohe, schmale Profile bei x ≈ ±240 mm) und an die 19″-Ebenen des Schranks (vorne/hinten) verschieben */
 function stepRails(inner,r,X,on){const ms=[];inner.traverse(q=>{if(!q.isMesh)return;if(q.userData.p0)q.position.fromArray(q.userData.p0);else q.userData.p0=q.position.toArray()});inner.updateMatrixWorld(true);
 const bx=q=>{const g=q.geometry;if(!g.boundingBox)g.computeBoundingBox();return g.boundingBox.clone().applyMatrix4(q.matrixWorld)};inner.traverse(q=>{if(q.isMesh)ms.push([q,bx(q)])});if(!ms.length)return 0;
 const all=new THREE.Box3();ms.forEach(([,b])=>all.union(b));const Hc=(all.max.y-all.min.y)/K,cz=(all.max.z+all.min.z)/2;
-const rails=ms.filter(([q,b])=>{const sx=(b.max.x-b.min.x)/K,sy=(b.max.y-b.min.y)/K,sz=(b.max.z-b.min.z)/K,dx=Math.abs((b.max.x+b.min.x)/2/K-X);return sy>Hc*.45&&sx<75&&sz<90&&dx>200&&dx<265});
+const rails=ms.filter(([q,b])=>{const sx=(b.max.x-b.min.x)/K,sy=(b.max.y-b.min.y)/K,sz=(b.max.z-b.min.z)/K,dx=Math.abs((b.max.x+b.min.x)/2/K-X);return sy>Hc*.45&&sx<75&&sz<130&&dx>200&&dx<265});
+{const st=r.step;if(st&&st.dim&&rails.length){const zc=(+st.oz||0)*K,hd=st.dim[2]/2*K,fr=rails.filter(([,b])=>(b.max.z+b.min.z)/2>cz),rr_=rails.filter(([,b])=>(b.max.z+b.min.z)/2<=cz);
+st.mfo=fr.length?Math.round((zc+hd-Math.max(...fr.map(([,b])=>b.max.z)))/K):null;st.mro=rr_.length?Math.round((Math.min(...rr_.map(([,b])=>b.min.z))-(zc-hd))/K):null;st.mu=Math.floor(Math.max(...rails.map(([,b])=>(b.max.y-b.min.y)/K))/44.45+.02)}}
 if(!rails.length||!on)return rails.length;const D=r.d,FO=r.fo??45,RO=r.ro??45,zF=(D/2-FO)*K,zR=-(D/2-RO)*K,moved=new Set();
 const shift=(q,dz)=>{if(moved.has(q)||!dz)return;moved.add(q);const p=q.parent,w=q.getWorldPosition(new THREE.Vector3()),a=p.worldToLocal(w.clone()),c=p.worldToLocal(w.clone().add(new THREE.Vector3(0,0,dz)));q.position.add(c.sub(a))};
 [[rails.filter(([,b])=>(b.max.z+b.min.z)/2>cz),1],[rails.filter(([,b])=>(b.max.z+b.min.z)/2<=cz),-1]].forEach(([grp,sd])=>{grp.forEach(([q,b])=>{const dz=sd>0?zF-b.max.z:zR-b.min.z;
 /* Kleinteile an der Schiene (Schrauben, Käfigmuttern) mitnehmen */const e=b.clone().expandByScalar(15*K);ms.forEach(([o,ob])=>{if(o!==q&&!rails.some(([x])=>x===o)&&e.containsBox(ob))shift(o,dz)});shift(q,dz)})});inner.updateMatrixWorld(true);return rails.length}
+/* Kern-Maße des Schranks: je Achse nur Teile, die mindestens halb so groß wie das Ganze sind (Griffe, Scharniere, Kabeleinführungen zählen nicht mit) */
+function stepCore(g){g.updateMatrixWorld(true);const bs=[];g.traverse(q=>{if(!q.isMesh)return;const gg=q.geometry;if(!gg.boundingBox)gg.computeBoundingBox();bs.push(gg.boundingBox.clone().applyMatrix4(q.matrixWorld))});
+const all=new THREE.Box3();bs.forEach(b=>all.union(b));if(!bs.length)return all;const sz=all.getSize(new THREE.Vector3()),out=all.clone();
+['x','y','z'].forEach(a=>{const big=bs.filter(b=>b.max[a]-b.min[a]>=sz[a]*.5);if(big.length){out.min[a]=Math.min(...big.map(b=>b.min[a]));out.max[a]=Math.max(...big.map(b=>b.max[a]))}});return out}
+/* Tür-Scharnier bestimmen (in Datei-Koordinaten): schmale Flügel drehen an der Außenkante, ganze Türen gegenüber vom Griff */
+function doorHinge(o,pi,U,PM){const ck=pi+'|'+U;o.dh=o.dh||{};if(o.dh[ck])return o.dh[ck];const bx=q=>{const g=q.geometry;if(!g.boundingBox)g.computeBoundingBox();return g.boundingBox};
+const all=new THREE.Box3();o.inner.traverse(q=>{if(q.isMesh)all.union(bx(q))});const db=new THREE.Box3();(PM[pi]||[]).forEach(q=>db.union(bx(q)));
+const ax=['x','y','z'],Ua=ax[U],H=ax.filter(a=>a!=Ua),ex=a=>db.max[a]-db.min[a],N=ex(H[0])<ex(H[1])?H[0]:H[1],W=N==H[0]?H[1]:H[0],ctr=b=>a=>(b.max[a]+b.min[a])/2,dc=ctr(db),cc=ctr(all);
+const out=Math.sign(dc(N)-cc(N))||1;let hs;
+if(ex(W)<.7*(all.max[W]-all.min[W]))hs=Math.sign(dc(W)-cc(W))||1;else{let best=null,bv=-1e9;(PM[pi]||[]).forEach(q=>{const b=bx(q);if(b.max[W]-b.min[W]<.3*ex(W)&&b.max[Ua]-b.min[Ua]<.6*ex(Ua)){const v=out>0?b.max[N]:-b.min[N];if(v>bv){bv=v;best=b}}});hs=best?-(Math.sign(ctr(best)(W)-dc(W))||1):-1}
+const p=new THREE.Vector3();p[W]=hs>0?db.max[W]:db.min[W];p[N]=out>0?db.max[N]:db.min[N];p[Ua]=0;const axis=new THREE.Vector3();axis[Ua]=1;
+const f=p.clone();f[W]=hs>0?db.min[W]:db.max[W];const t=f.clone().sub(p).applyAxisAngle(axis,.3).add(p);const sgn=(t[N]-p[N])*out>0?1:-1;return o.dh[ck]={p,axis,sgn}}
+function stepParts(o,st,inner,sg,PM){const U=st.up=='z'?2:1,op=st.dop||{},hp=st.ph||{},ang=(+st.ang||100)*Math.PI/180;sg.updateMatrixWorld(true);
+const wb=new THREE.Box3();inner.traverse(q=>{if(q.isMesh){const g=q.geometry;if(!g.boundingBox)g.computeBoundingBox();wb.union(g.boundingBox.clone().applyMatrix4(q.matrixWorld))}});const wc=wb.getCenter(new THREE.Vector3()),ww=wb.max.x-wb.min.x;
+const lab={},seen={};o.parts.forEach((pt,pi)=>{const b=new THREE.Box3();(PM[pi]||[]).forEach(q=>{const g=q.geometry;if(!g.boundingBox)g.computeBoundingBox();b.union(g.boundingBox.clone().applyMatrix4(q.matrixWorld))});if(b.isEmpty())return;
+const c=b.getCenter(new THREE.Vector3()),sx=b.max.x-b.min.x,sz=b.max.z-b.min.z,front=c.z>wc.z,lr=c.x<wc.x;let t;
+if(pt.k=='door')t='Tür '+(front?'vorne':'hinten')+(sx<.7*ww?(front?(lr?' links':' rechts'):(lr?' rechts':' links')):'');else t=sx<sz?'Seitenwand '+(lr?'links':'rechts'):(front?'Wand vorne':'Rückwand');
+seen[t]=(seen[t]||0)+1;lab[pi]=seen[t]>1?t+' '+seen[t]:t});st.pl=lab;
+o.parts.forEach((pt,pi)=>{const ms=PM[pi]||[];if(hp[pi]){ms.forEach(q=>q.visible=false);return}if(pt.k!='door'||!op[pi])return;const h=doorHinge(o,pi,U,PM),qq=new THREE.Quaternion().setFromAxisAngle(h.axis,h.sgn*ang);
+ms.forEach(q=>{q.quaternion.copy(qq);q.position.copy(h.p).sub(h.p.clone().applyQuaternion(qq))})})}
 function placeStep(r,X){const st=r.step,o=STP[st.key||'step'];if(!o)return;let inner=o.inner,mats=o.mats;
 if(o.used){const mm=new Map();o.mats.forEach(m=>{const c=m.clone();mm.set(m,c);stepTmp.push(c)});mats=[...mm.values()];inner=o.inner.clone();inner.traverse(q=>{if(q.material)q.material=Array.isArray(q.material)?q.material.map(m=>mm.get(m)||m):mm.get(q.material)||q.material})}o.used=1;
+const PM={};inner.traverse(q=>{if(q.isMesh&&q.userData.pi!=null){q.position.set(0,0,0);q.quaternion.identity();q.visible=true;(PM[q.userData.pi]=PM[q.userData.pi]||[]).push(q)}});
 const sg=new THREE.Group(),sRot=new THREE.Group(),sUp=new THREE.Group();sg.add(sRot);sRot.add(sUp);sUp.add(inner);
 sUp.rotation.x=st.up=='z'?-Math.PI/2:0;sRot.rotation.y=(+st.rot||0)*Math.PI/180;sg.scale.setScalar(K);sg.updateMatrixWorld(true);
-const bb=new THREE.Box3().setFromObject(sg),c=bb.getCenter(new THREE.Vector3()),z=bb.getSize(new THREE.Vector3());
+const bb=stepCore(sg),c=bb.getCenter(new THREE.Vector3()),z=bb.getSize(new THREE.Vector3());
 sg.position.set(-c.x+(+st.ox||0)*K+X*K,-bb.min.y+(+st.oy||0)*K,-c.z+(+st.oz||0)*K);st.dim=[z.x,z.y,z.z].map(v=>Math.round(v/K));
-sg.updateMatrixWorld(true);st.rails=stepRails(inner,r,X,st.rl!==false);const op=+st.op||1;mats.forEach(m=>{m.transparent=op<.99;m.opacity=op;m.depthWrite=op>=.99;m.needsUpdate=true});stg.add(sg)}
+sg.updateMatrixWorld(true);st.rails=stepRails(inner,r,X,st.rl!==false);if(o.parts&&o.parts.length)stepParts(o,st,inner,sg,PM);const op=+st.op||1;mats.forEach(m=>{m.transparent=op<.99;m.opacity=op;m.depthWrite=op>=.99;m.needsUpdate=true});stg.add(sg)}
 function buildSteps(){while(stg.children.length)stg.remove(stg.children[0]);Object.values(STP).forEach(o=>{if(o.inner.parent)o.inner.parent.remove(o.inner)});stepTmp.forEach(m=>m.dispose());stepTmp=[];Object.values(STP).forEach(o=>o.used=0);
 racks.forEach((r,i)=>{if(!r.hid&&r.rack.step)placeStep(r.rack,rackX(i))});stepUI()}
 const stepKeys=()=>{syncR();return new Set(racks.map(r=>r.rack.step&&(r.rack.step.key||'step')).filter(Boolean))};
 function dropStep(k){if(stepKeys().has(k))return;const o=STP[k];if(o){o.inner.traverse(q=>q.geometry&&q.geometry.dispose());o.mats.forEach(m=>m.dispose());delete STP[k]}idb('readwrite',s=>s.delete(k)).catch(()=>{})}
 async function loadSteps(){const miss=[];for(const k of stepKeys()){if(STP[k])continue;try{const b=await idb('readonly',s=>s.get(k));if(b)STP[k]=await parseStep(b);else miss.push(k)}catch(x){miss.push(k)}}upd();msg(miss.length?'Nicht alle STEP-Dateien sind gespeichert, bitte für die betroffenen Schränke erneut importieren.':'');return miss}
 function stepUI(){const st=rack.step;$('#spo').hidden=!st;if(!st)return;$('#su').value=st.up;$('#sr').value=String(st.rot||0);$('#sox').value=st.ox||0;$('#soy').value=st.oy||0;$('#soz').value=st.oz||0;$('#so').value=st.op;$('#sh').checked=!!st.hide;$('#srl').checked=st.rl!==false;$('#srn').textContent=!stIn(rack)?'':st.rails?(st.rails+' Schienenprofile erkannt'+(st.rl!==false?' · verschieben mit „19″-Ebene vorne/hinten“':'')):'Keine 19″-Schienen in der Datei erkannt.';
-$('#sdim').textContent=(st.name?st.name+' · ':'')+(stIn(rack)&&st.dim?`B ${st.dim[0]} × H ${st.dim[1]} × T ${st.dim[2]} mm`:'Datei nicht geladen, bitte erneut importieren.')}
+$('#sdim').textContent=(st.name?st.name+' · ':'')+(stIn(rack)&&st.dim?`B ${st.dim[0]} × H ${st.dim[1]} × T ${st.dim[2]} mm`:'Datei nicht geladen, bitte erneut importieren.');
+const o=STP[st.key||'step'],P=o&&o.parts||[],el=$('#sparts');if(!P.length){el.innerHTML='';return}const op=st.dop||{},hp=st.ph||{},L=st.pl||{},nd=P.filter(p=>p.k=='door').length;
+const ord=P.map((p,i)=>i).sort((a,b)=>(P[a].k==P[b].k?0:P[a].k=='door'?-1:1)||String(L[a]||'').localeCompare(String(L[b]||''),'de'));
+el.innerHTML='<div style="font-weight:600;font-size:12px;margin:8px 0 4px">Türen und Wände aus der Datei</div>'+ord.map(i=>{const p=P[i],l=esc(L[i]||(p.k=='door'?'Tür':'Wand')+' '+(i+1));return `<div style="display:flex;align-items:center;gap:8px;font-size:12px;margin:2px 0"><span style="flex:1;min-width:0">${l}</span><label style="display:flex;align-items:center;gap:3px;margin:0;font-size:12px" title="Ein- oder ausblenden"><input type="checkbox" data-pi="${i}" data-pk="v" style="width:auto" ${hp[i]?'':'checked'}>sichtbar</label>${p.k=='door'?`<label style="display:flex;align-items:center;gap:3px;margin:0;font-size:12px" title="Tür öffnen"><input type="checkbox" data-pi="${i}" data-pk="o" style="width:auto" ${op[i]?'checked':''} ${hp[i]?'disabled':''}>offen</label>`:''}</div>`}).join('')+
+(nd?`<div style="display:flex;gap:6px;align-items:center;margin:6px 0 2px;flex-wrap:wrap"><button data-pa="1">Alle Türen öffnen</button><button data-pa="0">Alle schließen</button><label style="display:flex;align-items:center;gap:4px;margin:0;font-size:12px">Winkel<select id="spang" style="width:auto">${[60,90,100,120,150,170].map(a=>`<option value="${a}" ${(+st.ang||100)==a?'selected':''}>${a}°</option>`).join('')}</select></label></div>`:'')}
+$('#sparts').onchange=e=>{const t=e.target,st=rack.step;if(!st)return;if(t.id=='spang')st.ang=+t.value;else{const pi=t.dataset.pi,k=t.dataset.pk;if(pi==null)return;if(k=='v'){st.ph=st.ph||{};if(t.checked)delete st.ph[pi];else st.ph[pi]=1}if(k=='o'){st.dop=st.dop||{};if(t.checked)st.dop[pi]=1;else delete st.dop[pi]}}upd()};
+$('#sparts').onclick=e=>{const b=e.target.closest('[data-pa]'),st=rack.step;if(!b||!st)return;const o=STP[st.key||'step'];if(!o||!o.parts)return;st.dop={};if(b.dataset.pa=='1')o.parts.forEach((p,i)=>{if(p.k=='door')st.dop[i]=1});upd()};
 $('#sp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const bytes=new Uint8Array(await f.arrayBuffer()),o=await parseStep(bytes),key='step|'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),old=rack.step&&(rack.step.key||'step');STP[key]=o;
 rack.step=Object.assign({up:'z',rot:0,ox:0,oy:0,oz:0,op:.6,hide:true},rack.step&&rack.step.name==f.name?rack.step:{},{name:f.name,key});if(old)dropStep(old);
-try{await idb('readwrite',s=>s.put(bytes,key))}catch(x){}upd();preset(vp);msg('STEP geladen. Mit „Vorne“ prüfen, ob die Front nach vorne zeigt, sonst Drehung ändern.')}catch(x){msg(x.message||'STEP konnte nicht gelesen werden.')}};
+try{await idb('readwrite',s=>s.put(bytes,key))}catch(x){}upd();const am=stepAdopt();preset(vp);msg('STEP geladen. '+am+' Mit „Vorne“ prüfen, ob die Front nach vorne zeigt, sonst Drehung ändern.')}catch(x){msg(x.message||'STEP konnte nicht gelesen werden.')}};
 $('#sx').onclick=()=>{const old=rack.step&&(rack.step.key||'step');rack.step=null;if(old)dropStep(old);upd();stepUI()};
 [['su','up'],['sr','rot'],['sox','ox'],['soy','oy'],['soz','oz']].forEach(([i,k])=>$('#'+i).onchange=()=>{if(!rack.step)return;rack.step[k]=k=='up'?$('#'+i).value:+$('#'+i).value||0;upd()});
 $('#sh').onchange=()=>{if(rack.step){rack.step.hide=$('#sh').checked;upd()}};$('#srl').onchange=()=>{if(rack.step){rack.step.rl=$('#srl').checked;upd()}};
 $('#so').oninput=()=>{if(rack.step){rack.step.op=+$('#so').value;buildSteps()}};$('#so').onchange=upd;
-$('#sm').onclick=()=>{const st=rack.step;if(!st||!st.dim)return;const w=st.dim[0];$('#rd').value=Math.min(1500,Math.max(200,st.dim[2]));$('#rw').value=Math.abs(w-800)<Math.abs(w-600)?'800':'600';setRack();msg(`Übernommen: Breite ${$('#rw').value} mm, Tiefe ${rack.d} mm. Die Höhe in HE bitte selbst prüfen.`)};
+function stepAdopt(){const st=rack.step;if(!st||!st.dim)return '';const w=st.dim[0],out=[];$('#rd').value=Math.min(1500,Math.max(200,Math.round(st.dim[2]/10)*10));$('#rw').value=Math.abs(w-800)<Math.abs(w-600)?'800':'600';
+let keepU=false;if(st.mu>0&&st.mu<=60){const top=Math.max(0,...items.map(i=>{const f=def(i.def);return (i.b||1)+((f&&f.u)||1)-1}));if(top<=st.mu)$('#ru').value=st.mu;else keepU=true}
+if(st.mfo!=null&&st.mfo>=0)$('#rf').value=st.mfo;if(st.mro!=null&&st.mro>=0)$('#ro').value=st.mro;setRack();
+out.push(`Breite ${rack.w} mm`,`Tiefe ${rack.d} mm`);if(st.mu&&!keepU)out.push(rack.u+' HE');if(st.mfo!=null)out.push(`19″-Ebene vorne ${rack.fo} mm`);if(st.mro!=null)out.push(`hinten ${rack.ro} mm`);
+return 'Übernommen: '+out.join(', ')+'.'+(keepU?` Höhe bleibt bei ${rack.u} HE, weil sonst Geräte herausfallen würden.`:st.mu?'':' Die Höhe in HE bitte selbst prüfen.')}
+$('#sm').onclick=()=>msg(stepAdopt());
 /* Geräte-Bilder vorne/hinten */
 const IMG={};let imgV=0;
 const setImg=(id,sd,url)=>{const o=IMG[id]=IMG[id]||{};if(url)o[sd]=url;else delete o[sd];o.v=++imgV;if(!['f','r','a','b','t'].some(k=>o[k]))delete IMG[id];const k='img|'+id+'|'+sd;
