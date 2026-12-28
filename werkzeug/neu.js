@@ -214,3 +214,9 @@ function uiWegDir(e){const{c,A,Bp,i}=e;if(!A||!Bp||A.r!=Bp.r||c.a.i!=c.b.i||c.a.
 function uiSnapNuc(){const f=lib0.find(f=>f.name=='Intel NUC 13 Pro (Slim)');if(!f||!PPOS||!PPOS[f.id]||DMI[f.id]||!/lud-nuc13/.test(BDM[f.name]||''))return;const L=Object.values(BPP[f.name]);
 Object.values(PPOS[f.id]).forEach(p=>{if(!p)return;let b=null,d=.012;L.forEach(q=>{if((q[5]||'b')!=p.s)return;const e=(q[0]-p.u)**2+((q[1]-p.v)*.45)**2;if(e<d){d=e;b=q}});if(b&&(p.u!=b[0]||p.v!=b[1])){p.u=b[0];p.v=b[1]}})}
 {const f=buildCables3D;buildCables3D=function(){try{uiSnapNuc()}catch(e){console.warn(e)}return f()}}
+/* Tippfehler „Voren“ in eigenen Anschlusslisten: überall gleich in „Vorne“ ändern (Liste, Buchsenpunkte, Kabel), damit die Verbindungen bleiben */
+function uiVoren(){const v=t=>typeof t=='string'?t.replace(/(^|[;\n])(\s*)Voren\b/g,'$1$2Vorne'):t;let n=0;
+Object.keys(PORTS||{}).forEach(k=>{const x=v(PORTS[k]);if(x!==PORTS[k]){PORTS[k]=x;n++}});
+Object.values(PPOS||{}).forEach(P=>{if(P&&typeof P=='object')Object.keys(P).forEach(k=>{const x=v(k);if(x!==k){if(!P[x])P[x]=P[k];delete P[k];n++}})});
+(cables||[]).forEach(c=>[c.a,c.b].forEach(e=>{if(e&&!e.x&&typeof e.p=='string'){const x=v(e.p);if(x!==e.p){e.p=x;n++}}}));return n}
+uiVoren();{const f=upd;upd=function(...a){try{uiVoren()}catch(e){console.warn(e)}return f.apply(this,a)}}

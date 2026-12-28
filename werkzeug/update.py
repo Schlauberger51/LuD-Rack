@@ -12,6 +12,13 @@ def git(*a,check=True):
     r=S.run(['git','-C',R,*a],capture_output=True,text=True)
     if check and r.returncode:sys.exit('git '+a[0]+': '+r.stderr[-600:])
     return r
+# Dateien, die beim Übernehmen bereinigt werden (Projektvermerk raus, Tippfehler). quelle.json merkt sich die Prüfsumme des Originals
+BEREINIGT={'models/packs/jd-defaults.json'}
+def bereinigen(z):
+    d=json.load(open(z,encoding='utf8'));d.pop('src',None);v=lambda t:re.sub(r'(^|[;\n])(\s*)Voren\b',r'\1\2Vorne',t)
+    d['ports']={k:v(x) if isinstance(x,str) else x for k,x in d.get('ports',{}).items()}
+    d['pos']={k:{v(n):q for n,q in x.items()} if isinstance(x,dict) else x for k,x in d.get('pos',{}).items()}
+    json.dump(d,open(z,'w',encoding='utf8'),ensure_ascii=False,separators=(',',':'))
 def plan(f):
     L={}
     for z in open(f):
@@ -24,13 +31,15 @@ def plan(f):
 def setzen(p,f):
     P=json.load(open(T+'/plan.json'));assert p in P['liste'],'nicht im Plan: '+p;h=P['liste'][p]
     assert sha(f).startswith(h),'Datei passt nicht zur Liste: '+p
-    z=T+'/index.html' if p=='index.html' else W+'/'+p;os.makedirs(os.path.dirname(z),exist_ok=True);shutil.copy(f,z);print('übernommen',p)
+    z=T+'/index.html' if p=='index.html' else W+'/'+p;os.makedirs(os.path.dirname(z),exist_ok=True);shutil.copy(f,z)
+    if p in BEREINIGT:P.setdefault('roh',{})[p]=sha(f);json.dump(P,open(T+'/plan.json','w'));bereinigen(z)
+    print('übernommen',p)
 def bauen(stand):
     P=json.load(open(T+'/plan.json'));L=P['liste'];new={}
     for p in P['weg']:
         if os.path.exists(W+'/'+p):os.remove(W+'/'+p)
     for p,h in L.items():
-        z=T+'/index.html' if p=='index.html' else W+'/'+p;assert os.path.exists(z) and sha(z).startswith(h),'fehlt oder veraltet: '+p;new[p]=sha(z)
+        z=T+'/index.html' if p=='index.html' else W+'/'+p;q=P.get('roh',{}).get(p,Q['files'].get(p,'')) if p in BEREINIGT else os.path.exists(z) and sha(z);assert os.path.exists(z) and q and q.startswith(h),'fehlt oder veraltet: '+p;new[p]=q
     S.run([sys.executable,H+'/umbau.py',T+'/index.html'],check=True)
     r=S.run([sys.executable,H+'/pruefen.py']);
     if r.returncode:sys.exit('PRÜFUNG FEHLGESCHLAGEN, nicht hochladen')
