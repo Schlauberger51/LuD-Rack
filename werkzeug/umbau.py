@@ -3,6 +3,9 @@ import re
 import sys,os
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 s=open(sys.argv[1],encoding='utf8').read().replace('Rack '+'Designer','LuD Rack')
+# eigene Gerätemodelle, die inzwischen auch in der Ausgangsseite stecken: hier heraus, sie kommen aus neu.js und fronten.js
+sys.dont_write_bytecode=True;sys.path.insert(0,'.');import original;s,_g=original.ohne(s)
+if _g:print('HINWEIS: Modell-Block in der Ausgangsseite wurde dort geändert – Unterschiede in neu.js/fronten.js nachziehen')
 def rep(a,b,n=1):
     global s
     assert s.count(a)==n,(s.count(a),a[:90]); s=s.replace(a,b)

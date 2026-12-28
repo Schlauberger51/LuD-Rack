@@ -48,7 +48,7 @@ def bauen(stand):
     for d,_,n in os.walk(W):
         for x in n:q=os.path.join(d,x);F[os.path.relpath(q,W)]={'sha256':sha(q),'size':os.path.getsize(q)}
     F=dict(sorted(F.items()))
-    if F==V['files']:print('Keine Änderung an der App');return
+    if F==V['files']:json.dump({'version':stand,'files':new},open(H+'/quelle.json','w'),indent=1);print('Keine Änderung an der App');return
     a,b,c=map(int,V['version'].split('.'));N=[]
     if E['neu']:N.append(('%d neue Geräte: '%len(E['neu']) if len(E['neu'])>1 else 'Neues Gerät: ')+', '.join(E['neu'][:6])+(' …' if len(E['neu'])>6 else ''))
     m=[p for p in P['neu'] if p.startswith('models/') and p in Q['files']]
