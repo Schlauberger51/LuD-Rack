@@ -122,6 +122,7 @@ s=s.replace('</body></html>','''<script>if(!/Mac/.test(navigator.platform)){docu
 s=re.sub(r'<meta name="claude:search"[^>]*>\n?','',s)
 assert 'Rack '+'Designer' not in s
 rep("if(k=='escape'&&CVCLIP){","if(k=='escape'&&CVCLIP){e.stopImmediatePropagation();")
+rep('type="search" list="cbdl" placeholder','type="search" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="cbsl" placeholder')
 s=s.replace('</body></html>',open('hinweis.html',encoding='utf8').read()+'</body></html>')
 open('../www/index.html','w',encoding='utf8').write(s)
 

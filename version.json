@@ -1,17 +1,16 @@
 {
- "version": "1.3.11",
+ "version": "1.3.12",
  "shell": "1.2.0",
  "notes": [
-  "Kleingeräte aus einer Rackwanne ausschneiden und in eine andere einfügen, die Kabel bleiben verbunden",
-  "Beim Entfernen eines Kleingeräts wird nachgefragt, wenn noch Kabel daran hängen",
-  "Entf-Taste entfernt nur das gewählte Kleingerät, nicht mehr die ganze Wanne",
-  "Kabelliste behält beim Bearbeiten ihre Position"
+  "Kabelsuche: Die Geräteliste lässt sich jetzt scrollen und mit den Pfeiltasten bedienen",
+  "Neues Gerät: Interspace i2RF V7 (Empfänger)",
+  "Interspace MasterCue V7: Maße, Aussehen und Anschlüsse überarbeitet"
  ],
- "ref": "a40fdb6aef9c1195c427e6f6931250ead2f47e1a",
+ "ref": "37cb6b4d1ed8dd622fcc2c8ae77a516e57cd4db2",
  "files": {
   "index.html": {
-   "sha256": "6ec504e32d74e2a5aa1e0ab97d54806ddcaf9327f9fa9883bc489efdd44199d5",
-   "size": 1103113
+   "sha256": "e80067e0eff8a4b5a7af62e328b4aa8a4f3d2b53edce9f6d8fd2645615ab3b45",
+   "size": 1112990
   },
   "lib/fflate.js": {
    "sha256": "7c685a896da21cda061a56a614d63004fff5ca6b65eec63bf40cb275db4c6c1b",

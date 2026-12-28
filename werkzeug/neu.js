@@ -159,3 +159,17 @@ L.forEach(i=>{const r=racks[i].rack,x=rackX(i)*K,b=r.w*K/2,s=i==ai&&r.step&&r.st
 tg.set((x0+x1)/2,H/2,0);const d=new THREE.Vector3(Math.sin(ph)*Math.sin(th),Math.cos(ph),Math.sin(ph)*Math.cos(th)),rt=new THREE.Vector3(0,1,0).cross(d).normalize(),up=d.clone().cross(rt),ty=Math.tan(cam.fov*Math.PI/360),tx=ty*w/h,mx=.9,my=Math.max(.6,1-110/h);let q=0;
 for(const x of[x0,x1])for(const y of[0,H])for(const z of[-D/2,D/2]){const p=new THREE.Vector3(x,y,z).sub(tg),a=p.dot(d);q=Math.max(q,a+Math.abs(p.dot(rt))/(tx*mx),a+Math.abs(p.dot(up))/(ty*my))}rr=clampR(q);uiWake=performance.now()+400}}
 preset(vp);
+/* Kabelsuche: eigene Geräteliste statt der des Browsers, die sich in der App nicht scrollen lässt */
+var slBox=null;const slOff=()=>{if(slBox){slBox.remove();slBox=null}const q=$('#cbsq');if(q)q.setAttribute('aria-expanded','false')};
+function slPos(){const q=$('#cbsq');if(!slBox||!q)return;const r=q.getBoundingClientRect();if(r.bottom<60||r.top>innerHeight-40)return slOff();const u=innerHeight-r.bottom-12,o=r.top-12,up=u<200&&o>u;slBox.style.cssText=`left:${r.left}px;width:${r.width}px;max-height:${Math.min(420,up?o:u)}px;`+(up?`bottom:${innerHeight-r.top+3}px`:`top:${r.bottom+3}px`)}
+function slOpen(){const q=$('#cbsq'),d=$('#cbdl');if(!q||!d)return;const v=q.value.trim().toLowerCase(),ex=!!DEVQ[v],w=ex?[]:v.split(/\s+/).filter(Boolean),L=[...d.options].map(o=>o.value).filter(t=>{const l=t.toLowerCase();return w.every(x=>l.includes(x))});if(!L.length)return slOff();
+if(!slBox){slBox=document.createElement('div');slBox.id='cbsl';slBox.setAttribute('role','listbox');slBox.setAttribute('aria-label','Geräte');slBox.addEventListener('mousedown',e=>e.preventDefault());slBox.addEventListener('click',e=>{const o=e.target.closest('[role=option]');if(o)slPick(o)});document.body.append(slBox)}
+slBox.innerHTML=L.map((t,i)=>`<div role="option" id="cbso${i}"${ex&&t.toLowerCase()==v?' class="on" aria-selected="true"':''}>${esc(t)}</div>`).join('');q.setAttribute('aria-expanded','true');q.removeAttribute('aria-activedescendant');slPos();slBox.scrollTop=0;const a=slBox.querySelector('.on');if(a)a.scrollIntoView({block:'nearest'})}
+function slPick(o){const q=$('#cbsq');q.value=o.textContent;q.dispatchEvent(new Event('input',{bubbles:true}));slOff();q.focus()}
+$('#cab').addEventListener('input',e=>{if(e.target.id=='cbsq')e.isTrusted&&slOpen()});
+$('#cab').addEventListener('click',e=>{if(e.target.id=='cbsq'&&!slBox)slOpen()});
+$('#cab').addEventListener('focusout',e=>{if(e.target.id=='cbsq')slOff()});
+$('#cab').addEventListener('scroll',e=>slPos(),true);addEventListener('resize',slPos);
+$('#cab').addEventListener('keydown',e=>{if(e.target.id!='cbsq')return;const k=e.key;if(k=='Escape'&&slBox){e.stopImmediatePropagation();e.preventDefault();slOff();return}
+if(k=='ArrowDown'||k=='ArrowUp'){e.preventDefault();if(!slBox){slOpen();if(!slBox)return}const A=[...slBox.children],i=A.findIndex(x=>x.classList.contains('on')),n=k=='ArrowDown'?Math.min(A.length-1,i+1):Math.max(0,i<0?A.length-1:i-1);A.forEach((x,j)=>x.classList.toggle('on',j==n));A[n].scrollIntoView({block:'nearest'});e.target.setAttribute('aria-activedescendant',A[n].id);return}
+if(k=='Enter'&&slBox){const o=slBox.querySelector('.on');e.preventDefault();if(o)slPick(o);else slOff()}},true);

@@ -127,3 +127,6 @@ body.ovl #app{grid-template-columns:0 minmax(0,1fr) 0}
 }
 @media(max-width:1180px) and (min-width:901px){#app{grid-template-columns:300px minmax(0,1fr) 270px}}
 @media(min-width:901px) and (max-height:780px){#hint dl{display:none}}
+/* Geräteliste der Kabelsuche */
+#cbsl{position:fixed;z-index:200;overflow-y:auto;overscroll-behavior:contain;background:var(--card);color:var(--fg);border:1px solid var(--bd);border-radius:8px;box-shadow:0 12px 36px rgba(0,0,0,.28);padding:4px;box-sizing:border-box;font-size:13px}
+#cbsl>div{padding:6px 8px;border-radius:5px;cursor:pointer;line-height:1.35}#cbsl>div:hover{background:var(--sc)}#cbsl>div.on{background:color-mix(in srgb,var(--ac) 16%,transparent)}
