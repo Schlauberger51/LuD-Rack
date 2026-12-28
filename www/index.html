@@ -2757,6 +2757,10 @@ $('#cab').addEventListener('scroll',e=>slPos(),true);addEventListener('resize',s
 $('#cab').addEventListener('keydown',e=>{if(e.target.id!='cbsq')return;const k=e.key;if(k=='Escape'&&slBox){e.stopImmediatePropagation();e.preventDefault();slOff();return}
 if(k=='ArrowDown'||k=='ArrowUp'){e.preventDefault();if(!slBox){slOpen();if(!slBox)return}const A=[...slBox.children],i=A.findIndex(x=>x.classList.contains('on')),n=k=='ArrowDown'?Math.min(A.length-1,i+1):Math.max(0,i<0?A.length-1:i-1);A.forEach((x,j)=>x.classList.toggle('on',j==n));A[n].scrollIntoView({block:'nearest'});e.target.setAttribute('aria-activedescendant',A[n].id);return}
 if(k=='Enter'&&slBox){const o=slBox.querySelector('.on');e.preventDefault();if(o)slPick(o);else slOff()}},true);
+/* NUC 13 Pro (Slim): eigenes 3D-Modell (werkzeug/nuc13.py), Buchsen nach Foto vermessen. Entfällt von selbst, sobald die Bibliothek ein eigenes Modell mitbringt */
+{const n='Intel NUC 13 Pro (Slim)';if(!BDM[n]&&lib0.some(f=>f.name==n)){BDM[n]='models/3d/lud-nuc13-pro-slim.json';
+const b=[['Strom DC 20V',.163,.733,'dc',7.2,7.2,'k'],['HDMI Out 1',.308,.774,'hdmi',15,6,'h'],['HDMI Out 2',.809,.774,'hdmi',15,6,'h'],['LAN',.47,.646,'rj45',15.7,11.2,'j'],['USB 1',.627,.551,'usba',13.5,6,'r'],['USB 2',.627,.79,'usba',13.5,6,'r'],['Thunderbolt 1',.308,.498,'usbc',9.6,3.6,'r'],['Thunderbolt 2',.809,.498,'usbc',9.6,3.6,'r']],f=[['Vorne USB-A 1',.371,.679,'usba',13.5,6,'r'],['Vorne USB-A 2',.529,.679,'usba',13.5,6,'r'],['Vorne Kopfhörer',.667,.675,'jack',5.3,5.3,'k']];
+if(MCV[n]){MCV[n].b=b.map(x=>x.slice(0,4));MCV[n].f=f.map(x=>x.slice(0,4))}BPP[n]={};b.forEach(x=>BPP[n][x[0]]=[x[1],x[2],x[6],x[4],x[5]]);f.forEach(x=>BPP[n][x[0]]=[x[1],x[2],x[6],x[4],x[5],'f'])}}
 
 /* ===== Etikettendruck: Brother PT-P700 (128 Punkte, 180 dpi). Direkt per USB, sonst über den installierten Drucker ===== */
 const PT={V:0x04f9,P:0x2061,LITE:0x2064,W:{4:24,6:32,9:50,12:70,18:112,24:128},MM:180/25.4,busy:false,st:null,q:[],o:{was:'neu',form:'fahne',dia:6,band:12,vb:'mit',zwei:true,cut:'einzeln',txt:''}};
