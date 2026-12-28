@@ -69,7 +69,7 @@ body.big #bar button,body.big #bar>label{min-height:44px;font-size:15px;box-sizi
 body.big #big{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));padding:4px 16px;font-weight:600}
 }
 /* Kabelliste: Von/Nach lesbar halten, schmale Felder klein; bei wenig Platz waagerecht scrollen */
-.cbl tr[data-cr] td:nth-child(2),.cbl tr[data-cr] td:nth-child(3){min-width:128px}
+.cbl tr[data-cr] td:nth-child(3),.cbl tr[data-cr] td:nth-child(4){min-width:128px}
 .cbl input[data-cf=no]{width:62px}
 .cbl select[data-cf=t]{width:92px}
 .cbl input[data-cf=note]{min-width:90px}
@@ -90,7 +90,7 @@ body.big #big{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right
 .cbbox:has(>.cbadd){container-type:inline-size}
 @container(min-width:560px){.cbside{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1.1fr);gap:6px}.cbside>.cbnew,.cbside>div{grid-column:1/-1}}
 .cbl tbody tr:hover{background:color-mix(in srgb,var(--ac) 9%,transparent)}
-.cbl tr[data-cr] td:first-child,.cbl:has(tr[data-cr]) th:first-child{position:sticky;left:0;background:var(--card);z-index:1}.cbl input[data-cf=note]{min-width:150px}
+.cbl tr[data-cr] td:nth-child(-n+2),.cbl:has(tr[data-cr]) th:nth-child(-n+2){position:sticky;left:0;background:var(--card);z-index:1}.cbl tr[data-cr] td:nth-child(2),.cbl:has(tr[data-cr]) th:nth-child(2){left:27px}.cbl tr[data-cr] td:first-child,.cbl:has(tr[data-cr]) th:first-child{box-sizing:border-box;width:27px;min-width:27px;padding-left:4px;padding-right:4px}.cbl td:first-child input,.cbl th:first-child input{margin:0;width:auto}.cbl input[data-cf=note]{min-width:150px}
 #pesv.dirty{background:#b45309;border-color:#b45309;color:#fff}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bd:#43464b;--sc:#303338}}:root[data-theme=dark]{--bd:#43464b;--sc:#303338}
 /* Handy: Rack zuerst und oben fest, darunter gewähltes Gerät, Bibliothek, 3D */

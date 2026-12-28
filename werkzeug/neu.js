@@ -115,9 +115,10 @@ leg=P=>`${n1(P.cx)},${n1(P.y)} ${n1(P.x)},${n1(P.y)} ${n1(P.x)},${n1(P.e)} ${x},
 if(A&&B){p=leg(A)+' '+leg(B).split(' ').reverse().join(' ');t=lab(c,A)+lab(c,B)}else{const P=A||B,dn=((ex=='o'||ex=='u')?ex:crtR(ai).out)=='u';p=leg(P)+` ${x},${dn?H-2:2}`;t=lab(c,P,dn?(l?' ↙':' ↘'):(l?' ↖':' ↗'))}
 g+=`<g data-k="${esc(c.id)}"><polyline class="h" points="${p}"/><polyline class="l" points="${p}" stroke="${esc(c.col)}"${A&&B?'':' stroke-dasharray="5 3"'}/>${t}</g>`});sv.innerHTML=g;uiMark()};
 /* gezeigtes oder gewähltes Kabel hervorheben, die übrigen zurücknehmen */
-function uiMark(){const sv=$('#cbs');if(!sv)return;const k=uiHov!=null?uiHov:cabSel;let hit=false;sv.querySelectorAll('g').forEach(e=>{const on=k!=null&&e.dataset.k==String(k);e.classList.toggle('hl',on);if(on){hit=true;sv.appendChild(e)}});sv.classList.toggle('foc',hit);sv.classList.toggle('nr',uiNr)}
+function uiMark(){const sv=$('#cbs');if(!sv)return;/* unter der Maus, sonst: gewählt, mehrfach ausgewählt oder am gesuchten Gerät */const S=new Set(),fd=cabFilt.dev;if(uiHov!=null)S.add(String(uiHov));else{if(cabSel!=null)S.add(String(cabSel));cabMS.forEach(k=>S.add(String(k)));if(fd)cables.forEach(c=>{if((' '+cabDv(c)+' ').includes(' '+fd+' '))S.add(String(c.id))})}let hit=false;sv.querySelectorAll('g').forEach(e=>{const on=S.has(e.dataset.k);e.classList.toggle('hl',on);if(on){hit=true;sv.appendChild(e)}});sv.classList.toggle('foc',hit);sv.classList.toggle('nr',uiNr)}
 $('#cab').addEventListener('pointerover',e=>{const p=e.target.closest('#cbe .pt'),r=e.target.closest('tr[data-cr]');let k=null;if(p){const c=cabOf(epKey(JSON.parse(p.dataset.pe)));k=c?c.id:null}else if(r)k=r.dataset.cr;if(String(k)!=String(uiHov)){uiHov=k;uiMark()}});
 $('#cab').addEventListener('pointerleave',()=>{uiHov=null;uiMark()});
+{const f=cabFilt;cabFilt=function(){const r=f();uiMark();return r}}
 /* Gerät suchen: bleibt genau ein Treffer, wird er gewählt; Eingabetaste nimmt den ersten */
 const uiHits=s=>[...s.options].filter(o=>o.value&&o.value!='__new'&&!o.hidden),uiPick=(s,o)=>{if(!o||s.value==o.value)return;s.value=o.value;s.dispatchEvent(new Event('change',{bubbles:true}))};
 $('#cab').addEventListener('input',e=>{const q=e.target;if(!e.isTrusted||!q.classList.contains('cbq')||q.value.trim().length<2)return;const s=$('#'+q.dataset.for),h=uiHits(s);if(h.length==1)uiPick(s,h[0])});
