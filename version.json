@@ -1,16 +1,14 @@
 {
- "version": "1.3.12",
+ "version": "1.3.13",
  "shell": "1.2.0",
  "notes": [
-  "Kabelsuche: Die Geräteliste lässt sich jetzt scrollen und mit den Pfeiltasten bedienen",
-  "Neues Gerät: Interspace i2RF V7 (Empfänger)",
-  "Interspace MasterCue V7: Maße, Aussehen und Anschlüsse überarbeitet"
+  "Interspace MasterCue V7: Front mit Drehknopf, Tasten und Display als 3D-Teile"
  ],
- "ref": "37cb6b4d1ed8dd622fcc2c8ae77a516e57cd4db2",
+ "ref": "eccb92df0b566359211c45524b333547f95e9749",
  "files": {
   "index.html": {
-   "sha256": "e80067e0eff8a4b5a7af62e328b4aa8a4f3d2b53edce9f6d8fd2645615ab3b45",
-   "size": 1112990
+   "sha256": "139150d8adbcc1a065f8a086fe564e3659780cceeea61c1e9409d6a1cbac7924",
+   "size": 1118289
   },
   "lib/fflate.js": {
    "sha256": "7c685a896da21cda061a56a614d63004fff5ca6b65eec63bf40cb275db4c6c1b",
