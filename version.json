@@ -1,14 +1,15 @@
 {
- "version": "1.3.21",
+ "version": "1.3.22",
  "shell": "1.2.0",
  "notes": [
-  "3D-Ansicht: Stecker fein modelliert (BNC, HDMI, DisplayPort, DVI, RJ45 und weitere)"
+  "Blackmagic-Geräte haben jetzt modellierte Fronten: Tasten, Drehräder, Displays, Kartenschächte und Rackschrauben stehen in der 3D-Ansicht heraus (Videohub 12G, ATEM Constellation, HyperDeck, Ultimatte, SmartView, Teranex Mini, 2110 IP)",
+  "Rack- und Kleingeräte ohne Produktfoto bekommen eine gezeichnete Front mit 3D-Bauteilen"
  ],
- "ref": "4ff048863a33a94485b261dd717413361bfae267",
+ "ref": "b552d6aa6745e0e5f4ae5ff3df475b8e6323d2cc",
  "files": {
   "index.html": {
-   "sha256": "91d10b87459b0153a1ee48ca144c54eefe5b2462f00e38216cd95d02f86e459e",
-   "size": 1140961
+   "sha256": "fa7c863e003a438571e827dd2d186f142034ad19174a291900f43acb98bd7678",
+   "size": 1180894
   },
   "lib/fflate.js": {
    "sha256": "7c685a896da21cda061a56a614d63004fff5ca6b65eec63bf40cb275db4c6c1b",
