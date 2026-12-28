@@ -151,3 +151,11 @@ if(c3dOn&&cables.length)build();
 cv.addEventListener('dblclick',e=>{if(uiPause||R.no3d)return;const r=cv.getBoundingClientRect(),q=new THREE.Raycaster();q.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),cam);
 const H=q.intersectObjects(g.children,true).filter(h=>h.object.visible&&!(h.object.material&&h.object.material.transparent&&h.object.material.opacity<.6&&!h.object.userData.cab)),h=H.find(h=>h.object.userData.cab&&h.distance<H[0].distance+.03)||H[0];if(!h)return;
 const p0=tg.clone(),r0=rr,p1=h.point.clone(),r1=clampR(h.object.userData.cab?.2:Math.min(rr,.7)),t0=performance.now(),still=matchMedia('(prefers-reduced-motion:reduce)').matches;(function go(){const t=still?1:Math.min(1,(performance.now()-t0)/350),k=t*t*(3-2*t);tg.lerpVectors(p0,p1,k);rr=r0+(r1-r0)*k;uiWake=performance.now()+400;if(t<1)requestAnimationFrame(go)})()});
+/* 3D-Ansicht am Computer: so weit heran oder zurück, dass die Schränke ganz im Bild sind (bis drei zusammen, sonst der gewählte) */
+var uiShot=false;{const f=shot;shot=async function(...a){uiShot=true;try{return await f(...a)}finally{uiShot=false}}}
+{const f=preset;preset=function(v){f(v);if(uiShot||uiFull())return;const w=view.clientWidth,h=view.clientHeight;if(!w||!h)return;
+const vis=racks.map((r,i)=>i).filter(i=>i==ai||!racks[i].hid),L=vis.length<4?vis:[ai];let x0=1e9,x1=-1e9,H=0,D=0;
+L.forEach(i=>{const r=racks[i].rack,x=rackX(i)*K,b=r.w*K/2,s=i==ai&&r.step&&r.step.dim&&stIn(r)?r.step.dim:[0,0,0];x0=Math.min(x0,x-b);x1=Math.max(x1,x+b);H=Math.max(H,(140+r.u*U)*K,s[1]*K);D=Math.max(D,r.d*K,s[2]*K)});
+tg.set((x0+x1)/2,H/2,0);const d=new THREE.Vector3(Math.sin(ph)*Math.sin(th),Math.cos(ph),Math.sin(ph)*Math.cos(th)),rt=new THREE.Vector3(0,1,0).cross(d).normalize(),up=d.clone().cross(rt),ty=Math.tan(cam.fov*Math.PI/360),tx=ty*w/h,mx=.9,my=Math.max(.6,1-110/h);let q=0;
+for(const x of[x0,x1])for(const y of[0,H])for(const z of[-D/2,D/2]){const p=new THREE.Vector3(x,y,z).sub(tg),a=p.dot(d);q=Math.max(q,a+Math.abs(p.dot(rt))/(tx*mx),a+Math.abs(p.dot(up))/(ty*my))}rr=clampR(q);uiWake=performance.now()+400}}
+preset(vp);
