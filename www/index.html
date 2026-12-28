@@ -169,6 +169,17 @@ body.big #big{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right
 .etkb{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}.etkb button:disabled{opacity:.45}
 @media(max-width:700px){.etkg{grid-template-columns:1fr;overflow:auto}.etko{overflow:visible}.etkv{overflow:auto}}
 .etko small{font-size:11.5px;color:var(--mu);margin-top:-5px}.etko small[hidden]{display:none}
+/* ===== Aufteilung am Computer: Rack links | 3D groß in der Mitte | Bibliothek und gewähltes Gerät rechts ===== */
+@media(min-width:901px){
+#app{grid-template:52px auto minmax(0,1fr) auto/clamp(330px,28vw,480px) minmax(0,1fr) 320px;grid-template-areas:"top top top" "racks racks racks" "rack view lib" "rack view insp"}
+#right{display:contents}#view{grid-area:view}#insp{grid-area:insp;max-height:46vh;border-left:1px solid var(--bd);box-sizing:border-box}
+#lib{border-right:0;border-left:1px solid var(--bd)}#mid{border-right:1px solid var(--bd)}
+#midb{padding:10px 12px 8px;gap:8px}#elw{padding:4px 12px 12px}#zoom input{width:64px}
+body.big #app{grid-template-columns:0 minmax(0,1fr) 320px}body.big:has(#ctl:empty) #app{grid-template-columns:0 minmax(0,1fr) 0}body.big #lib{display:none}body.big #insp{grid-row:3/5;max-height:none}
+body.ovl #app{grid-template-columns:0 minmax(0,1fr) 0}
+}
+@media(max-width:1180px) and (min-width:901px){#app{grid-template-columns:300px minmax(0,1fr) 270px}}
+@media(min-width:901px) and (max-height:780px){#hint dl{display:none}}
 </style></head><body>
 <div id="boot" role="status" aria-live="polite"><style>
 #boot{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 40%,#23272e 0,#121418 70%);color:#e8e9eb;font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;transition:opacity .45s ease}
@@ -2649,6 +2660,14 @@ if(c3dOn&&cables.length)build();
 cv.addEventListener('dblclick',e=>{if(uiPause||R.no3d)return;const r=cv.getBoundingClientRect(),q=new THREE.Raycaster();q.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),cam);
 const H=q.intersectObjects(g.children,true).filter(h=>h.object.visible&&!(h.object.material&&h.object.material.transparent&&h.object.material.opacity<.6&&!h.object.userData.cab)),h=H.find(h=>h.object.userData.cab&&h.distance<H[0].distance+.03)||H[0];if(!h)return;
 const p0=tg.clone(),r0=rr,p1=h.point.clone(),r1=clampR(h.object.userData.cab?.2:Math.min(rr,.7)),t0=performance.now(),still=matchMedia('(prefers-reduced-motion:reduce)').matches;(function go(){const t=still?1:Math.min(1,(performance.now()-t0)/350),k=t*t*(3-2*t);tg.lerpVectors(p0,p1,k);rr=r0+(r1-r0)*k;uiWake=performance.now()+400;if(t<1)requestAnimationFrame(go)})()});
+/* 3D-Ansicht am Computer: so weit heran oder zurück, dass die Schränke ganz im Bild sind (bis drei zusammen, sonst der gewählte) */
+var uiShot=false;{const f=shot;shot=async function(...a){uiShot=true;try{return await f(...a)}finally{uiShot=false}}}
+{const f=preset;preset=function(v){f(v);if(uiShot||uiFull())return;const w=view.clientWidth,h=view.clientHeight;if(!w||!h)return;
+const vis=racks.map((r,i)=>i).filter(i=>i==ai||!racks[i].hid),L=vis.length<4?vis:[ai];let x0=1e9,x1=-1e9,H=0,D=0;
+L.forEach(i=>{const r=racks[i].rack,x=rackX(i)*K,b=r.w*K/2,s=i==ai&&r.step&&r.step.dim&&stIn(r)?r.step.dim:[0,0,0];x0=Math.min(x0,x-b);x1=Math.max(x1,x+b);H=Math.max(H,(140+r.u*U)*K,s[1]*K);D=Math.max(D,r.d*K,s[2]*K)});
+tg.set((x0+x1)/2,H/2,0);const d=new THREE.Vector3(Math.sin(ph)*Math.sin(th),Math.cos(ph),Math.sin(ph)*Math.cos(th)),rt=new THREE.Vector3(0,1,0).cross(d).normalize(),up=d.clone().cross(rt),ty=Math.tan(cam.fov*Math.PI/360),tx=ty*w/h,mx=.9,my=Math.max(.6,1-110/h);let q=0;
+for(const x of[x0,x1])for(const y of[0,H])for(const z of[-D/2,D/2]){const p=new THREE.Vector3(x,y,z).sub(tg),a=p.dot(d);q=Math.max(q,a+Math.abs(p.dot(rt))/(tx*mx),a+Math.abs(p.dot(up))/(ty*my))}rr=clampR(q);uiWake=performance.now()+400}}
+preset(vp);
 
 /* ===== Etikettendruck: Brother PT-P700 (128 Punkte, 180 dpi). Direkt per USB, sonst über den installierten Drucker ===== */
 const PT={V:0x04f9,P:0x2061,LITE:0x2064,W:{4:24,6:32,9:50,12:70,18:112,24:128},MM:180/25.4,busy:false,st:null,q:[],o:{was:'neu',form:'fahne',dia:6,band:12,vb:'mit',zwei:true,cut:'einzeln',txt:''}};
