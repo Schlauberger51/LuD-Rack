@@ -1,15 +1,15 @@
 {
- "version": "1.3.16",
+ "version": "1.3.17",
  "shell": "1.2.0",
  "notes": [
-  "Hochkant stehende Geräte in Rackwannen: Kabel treffen genau auf die Buchsen (z. B. HDMI am Intel NUC)",
-  "Stecker drehen sich mit, wenn das Gerät hochkant steht"
+  "Rackwannen: Kabel laufen in 3D um die Geräte herum statt hindurch (z. B. um Netzteile)",
+  "Kabel zwischen zwei Geräten derselben Wanne nehmen den direkten Weg"
  ],
- "ref": "e6240e5d619c48d181d178c068ed89ad12340957",
+ "ref": "1c0fafdf6a564c01ede2738d2cac812720b576fe",
  "files": {
   "index.html": {
-   "sha256": "034acc98ba71ff684611857095cdb8a29a9bacea3d531d45b2a0be4acadd2109",
-   "size": 1121865
+   "sha256": "f4d41fb546a65c08e7e7c18030a95c7d10fcde5e9c2adbc88c54b32cb5b4a094",
+   "size": 1127397
   },
   "lib/fflate.js": {
    "sha256": "7c685a896da21cda061a56a614d63004fff5ca6b65eec63bf40cb275db4c6c1b",

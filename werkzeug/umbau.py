@@ -122,6 +122,13 @@ s=s.replace('</body></html>','''<script>if(!/Mac/.test(navigator.platform)){docu
 s=re.sub(r'<meta name="claude:search"[^>]*>\n?','',s)
 assert 'Rack '+'Designer' not in s
 rep("if(k=='escape'&&CVCLIP){","if(k=='escape'&&CVCLIP){e.stopImmediatePropagation();")
+# Kabelweg in Rackwannen um die Geräte herum (uiWeg in neu.js); fehlt die Stelle, bleibt der einfache Weg
+_w='pts:[[P.x,P.y,P.z],[P.x,P.y,zb],[P.x,yr,zb],[lx,yr,zb],[lx,yr,lz]]}}'
+if s.count(_w)==1:s=s.replace(_w,'pts:uiWeg(w=="a"?e.c.a:e.c.b,P,e.i,e.c,'+_w[4:-2]+')}}')
+else:print('HINWEIS: Kabelweg-Stelle geändert, uiWeg nicht aktiv')
+_w='pts=[...a.pts,[a.lx,b.yr,a.lz],[b.lx,b.yr,b.lz],...b.pts.slice().reverse()].map('
+if s.count(_w)==1:s=s.replace(_w,'pts=uiWegDir(e)||'+_w[4:])
+else:print('HINWEIS: Kabelweg-Stelle geändert, uiWegDir nicht aktiv')
 rep('type="search" list="cbdl" placeholder','type="search" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="cbsl" placeholder')
 s=s.replace('</body></html>',open('hinweis.html',encoding='utf8').read()+'</body></html>')
 open('../www/index.html','w',encoding='utf8').write(s)
