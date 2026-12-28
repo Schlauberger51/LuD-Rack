@@ -122,6 +122,7 @@ s=s.replace('</body></html>','''<script>if(!/Mac/.test(navigator.platform)){docu
 s=re.sub(r'<meta name="claude:search"[^>]*>\n?','',s)
 assert 'Rack '+'Designer' not in s
 rep("if(k=='escape'&&CVCLIP){","if(k=='escape'&&CVCLIP){e.stopImmediatePropagation();")
+s=re.sub(r'/\* Standardwerte aus [^\n]*Projekt[^\n]*\n','/* Standard-Bilder, Anschlusslisten und Buchsenpositionen.\n',s)
 # Kabelweg in Rackwannen um die Geräte herum (uiWeg in neu.js); fehlt die Stelle, bleibt der einfache Weg
 _w='pts:[[P.x,P.y,P.z],[P.x,P.y,zb],[P.x,yr,zb],[lx,yr,zb],[lx,yr,lz]]}}'
 if s.count(_w)==1:s=s.replace(_w,'pts:uiWeg(w=="a"?e.c.a:e.c.b,P,e.i,e.c,'+_w[4:-2]+')}}')

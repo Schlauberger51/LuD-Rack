@@ -1,15 +1,16 @@
 {
- "version": "1.3.17",
+ "version": "1.3.18",
  "shell": "1.2.0",
  "notes": [
-  "Rackwannen: Kabel laufen in 3D um die Geräte herum statt hindurch (z. B. um Netzteile)",
-  "Kabel zwischen zwei Geräten derselben Wanne nehmen den direkten Weg"
+  "Eigene Bilder, Anschlusslisten und Buchsenpositionen für rund 50 Geräte sind jetzt Standard",
+  "Intel NUC: selbst gesetzte Buchsenpunkte rasten auf die Buchsen des 3D-Modells ein",
+  "Rackwannen: Kabel laufen um die Geräte herum statt hindurch"
  ],
- "ref": "1c0fafdf6a564c01ede2738d2cac812720b576fe",
+ "ref": "a96fe083cb7ffd57ec37931642fb256be93d7a75",
  "files": {
   "index.html": {
-   "sha256": "f4d41fb546a65c08e7e7c18030a95c7d10fcde5e9c2adbc88c54b32cb5b4a094",
-   "size": 1127397
+   "sha256": "14c4a9f1fe3d57e7aec03c2a9b950def07271db202152338ae8b13b6a3279c53",
+   "size": 1128833
   },
   "lib/fflate.js": {
    "sha256": "7c685a896da21cda061a56a614d63004fff5ca6b65eec63bf40cb275db4c6c1b",
@@ -502,6 +503,10 @@
   "models/packs/green-go.json": {
    "sha256": "62d28b3cd8d8ad231d4af7030a9403b7f664640e31666e46c841acc1d9c83c1c",
    "size": 376551
+  },
+  "models/packs/jd-defaults.json": {
+   "sha256": "fd0a30ef69b6e5362175974ca146b7213bf4e882a4125d2482acae0c70a36670",
+   "size": 2354770
   },
   "models/packs/klein-2.json": {
    "sha256": "5287ecd532afa7a9735f1dceceffc67ece299362ae95de550a94ed9fd4833837",

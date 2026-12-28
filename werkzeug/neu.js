@@ -210,3 +210,7 @@ if(!R.length)return D2?null:pts;if(D2)return[S0,S,...R.slice(1,-1).map(p=>p.slic
 /* Beide Enden in derselben Wanne (z. B. Gerät und sein Netzteil): direkt verbinden, nicht über den Seitenkanal */
 function uiWegDir(e){const{c,A,Bp,i}=e;if(!A||!Bp||A.r!=Bp.r||c.a.i!=c.b.i||c.a.c==null||c.b.c==null||c.a.c==c.b.c)return null;const q=uiWeg(c.b,Bp,i,c,null,{stub:1});if(!q||!q.S)return null;const L=uiWeg(c.a,A,i,c,null,{T:q.S,box:q.box});if(!L)return null;A.sx=Bp.sx=0;return[...L,q.S0].map(p=>[p[0]+rackX(A.r),p[1],p[2]])}
 {const f=buildCables3D;buildCables3D=function(){uiWegB=null;return f()}}
+/* NUC: selbst gesetzte Punkte (auf einem Foto) rasten auf die nächste Buchse des 3D-Modells ein */
+function uiSnapNuc(){const f=lib0.find(f=>f.name=='Intel NUC 13 Pro (Slim)');if(!f||!PPOS||!PPOS[f.id]||DMI[f.id]||!/lud-nuc13/.test(BDM[f.name]||''))return;const L=Object.values(BPP[f.name]);
+Object.values(PPOS[f.id]).forEach(p=>{if(!p)return;let b=null,d=.012;L.forEach(q=>{if((q[5]||'b')!=p.s)return;const e=(q[0]-p.u)**2+((q[1]-p.v)*.45)**2;if(e<d){d=e;b=q}});if(b&&(p.u!=b[0]||p.v!=b[1])){p.u=b[0];p.v=b[1]}})}
+{const f=buildCables3D;buildCables3D=function(){try{uiSnapNuc()}catch(e){console.warn(e)}return f()}}
