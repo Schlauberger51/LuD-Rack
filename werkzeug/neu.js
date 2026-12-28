@@ -180,7 +180,7 @@ if(MCV[n]){MCV[n].b=b.map(x=>x.slice(0,4));MCV[n].f=f.map(x=>x.slice(0,4))}BPP[n
 /* Hochkant oder quer stehende 3D-Modelle: eigene Maße des Geräts aus der gezeichneten Größe zurückdrehen, sonst liegen die Kabelpunkte neben den Buchsen */
 {const f=cvMS;cvMS=function(md,pk){const R=f(md,pk);if(!R.own)return R;const c=pk.c||{};let[a,b,d]=R;if(c.r=='q')[a,d]=[d,a];if(c.l=='h')[a,b]=[b,a];R.own=[a,b,d];return R}}
 /* Stecker immer passend zur Buchse drehen: aufrecht, bei hochkant stehenden Kleingeräten mit dem Gerät um 90° gekippt */
-{const f=addPlug;addPlug=function(c,pn,a,b,op,po,e){const n=g.children.length;f(c,pn,a,b,op,po,e);const P=g.children[n];if(!P)return;const d=new THREE.Vector3().subVectors(b,a).normalize(),up=new THREE.Vector3(0,1,0);
+if(typeof plugOrient!='function'){const f=addPlug;addPlug=function(c,pn,a,b,op,po,e){const n=g.children.length;f(c,pn,a,b,op,po,e);const P=g.children[n];if(!P)return;const d=new THREE.Vector3().subVectors(b,a).normalize(),up=new THREE.Vector3(0,1,0);
 if(e&&!e.x&&e.c!=null&&typeof e.c!='string')for(const r of racks){const it=(r.items||[]).find(o=>o.id==e.i);if(!it)continue;const q=it.cvs&&it.cvs[e.c];if(q&&q.l=='h'){const Y=new THREE.Vector3(0,1,0);up.set(-1,0,0).applyAxisAngle(Y,q.r=='b'?Math.PI:q.r=='q'?-Math.PI/2:0);if(it.s=='r')up.applyAxisAngle(Y,Math.PI)}break}
 const x=new THREE.Vector3().crossVectors(up,d);if(x.lengthSq()<.02)return;x.normalize();P.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x,new THREE.Vector3().crossVectors(d,x),d))}}
 /* Kabelwege in Rackwannen: Weg vom Anschluss zum Seitenkanal um alle Geräte herum (kürzester Weg mit wenigen Ecken, notfalls darüber) */
