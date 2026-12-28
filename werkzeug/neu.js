@@ -235,3 +235,12 @@ L.forEach(n=>{if(ptype(n)!=t)return;let s=0;if(N(n)==N(e.p))s+=50;const a=dr(e.p
 {const f=epPos;epPos=function(e,occ){let m=null;try{if(!uiAlt.has(e))uiAlt.set(e,uiAltPort(e));m=uiAlt.get(e)}catch(x){}return m?f(Object.assign({},e,{p:m}),occ):f(e,occ)}}
 {const f=addPlug;addPlug=function(c,pn,a,b,op,po,e){const m=e&&typeof e=='object'&&uiAlt.get(e);return f(c,m||pn,a,b,op,po,e)}}
 {const f=buildCables3D;buildCables3D=function(){uiAlt=new WeakMap();return f()}}
+/* HP Elite Mini 800 G9: eigenes 3D-Modell (werkzeug/hpmini.py), Buchsen nach Foto vermessen. Entfällt von selbst, sobald die Bibliothek ein eigenes Modell mitbringt */
+const HPM='HP Elite Mini 800 G9';if(!BDM[HPM]&&lib0.some(f=>f.name==HPM)){BDM[HPM]='models/3d/lud-hp-elite-mini-800-g9.json';BPP[HPM]={};
+[['DP Out 1',.0794,.667,'r',16.4,5.6],['DP Out 2',.2068,.667,'r',16.4,5.6],['HDMI Out',.325,.66,'h',15,6],['USB 1',.4344,.641,'r',13.5,6],['USB 2',.4344,.394,'r',13.5,6],['DP Out 3',.5966,.531,'r',16.4,5.6],['Micro HDMI',.663,.171,'h',6.8,3],['Mini DP 1',.7309,.153,'r',8.3,5.4],['Mini DP 2',.8035,.153,'r',8.3,5.4],['Mini DP 3',.8768,.153,'r',8.3,5.4],['USB 3',.7563,.665,'r',13.5,6],['LAN',.8513,.731,'j',13.8,10],['Strom',.94,.607,'k',7.8,7.8],
+['Vorne USB-C',.415,.782,'r',9.6,3.6,'f'],['Vorne USB-A 1',.528,.782,'r',13.5,6,'f'],['Vorne USB-A 2',.652,.782,'r',13.5,6,'f'],['Vorne Kopfhörer',.751,.782,'k',5.3,5.3,'f']].forEach(([n,...q])=>BPP[HPM][n]=q)}
+/* Eigene Punkte auf die nächste gleichartige Buchse einrasten; fehlt der Punkt oder liegt er daneben, gilt die Buchse mit gleichem Namen */
+function uiSnapHp(){const f=lib0.find(f=>f.name==HPM);if(!f||DMI[f.id]||!/lud-hp/.test(BDM[HPM]||''))return;if(!racks.some(r=>(r.items||[]).some(i=>(i.cvs||[]).some(c=>c.d==f.id))))return;const B=BPP[HPM],P=PPOS[f.id]=PPOS[f.id]||{},ty=n=>/kopfh|klinke|headset|audio/i.test(n)?'Audio':ptype(n);
+portsOf(f).forEach(({n})=>{const sd=/^vorne/i.test(n)?'f':'b',L=Object.keys(B).filter(k=>ty(k)==ty(n)&&(B[k][5]||'b')==sd),u=P[n];if(!L.length)return;const ds=k=>Math.hypot((B[k][0]-u.u)*177,(B[k][1]-u.v)*34);let k=null;if(u&&u.s==sd){k=L.reduce((a,b)=>ds(b)<ds(a)?b:a);if(ds(k)>9)k=null}
+k=k||(L.includes(n)?n:L[Math.max(0,Math.min(L.length,+(n.match(/(\d+)\s*$/)||[0,1])[1])-1)]);const q=B[k];if(!u||u.s!=sd||u.u!=q[0]||u.v!=q[1])P[n]={s:sd,u:q[0],v:q[1]}})}
+{const f=buildCables3D;buildCables3D=function(){try{uiSnapHp()}catch(e){console.warn(e)}return f()}}

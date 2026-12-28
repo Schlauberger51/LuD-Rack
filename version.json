@@ -1,15 +1,14 @@
 {
- "version": "1.3.22",
+ "version": "1.3.23",
  "shell": "1.2.0",
  "notes": [
-  "Blackmagic-Geräte haben jetzt modellierte Fronten: Tasten, Drehräder, Displays, Kartenschächte und Rackschrauben stehen in der 3D-Ansicht heraus (Videohub 12G, ATEM Constellation, HyperDeck, Ultimatte, SmartView, Teranex Mini, 2110 IP)",
-  "Rack- und Kleingeräte ohne Produktfoto bekommen eine gezeichnete Front mit 3D-Bauteilen"
+  "HP Elite Mini 800 G9 als 3D-Modell: Lamellenfront, Bedienleiste und alle Buchsen vorne und hinten, Kabel stecken genau in den Buchsen"
  ],
- "ref": "b552d6aa6745e0e5f4ae5ff3df475b8e6323d2cc",
+ "ref": "dfbeb176c7296eec7f9821c042ee80be16db01fe",
  "files": {
   "index.html": {
-   "sha256": "fa7c863e003a438571e827dd2d186f142034ad19174a291900f43acb98bd7678",
-   "size": 1180894
+   "sha256": "c6a674bde8de7b153ff0fd0b30a617110208e40f479a75a40358c695b95c9d7a",
+   "size": 1182861
   },
   "lib/fflate.js": {
    "sha256": "7c685a896da21cda061a56a614d63004fff5ca6b65eec63bf40cb275db4c6c1b",
@@ -78,6 +77,10 @@
   "models/3d/decimator-md-lx.json": {
    "sha256": "471f2fa518f236ce051773577204bb83e4a97fe17276a3ffbe8538bb813d4350",
    "size": 129388
+  },
+  "models/3d/lud-hp-elite-mini-800-g9.json": {
+   "sha256": "3a0e828e0c386aef93daccc3109f3ae4dc7b008013c1388a832eefd79410a71d",
+   "size": 1224016
   },
   "models/3d/lud-nuc13-pro-slim.json": {
    "sha256": "ae8d3405882e381a07f9e6660ea8e006da56832355288f73db1df8c7393aa759",
