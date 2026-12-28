@@ -1,15 +1,17 @@
 {
- "version": "1.3.10",
+ "version": "1.3.11",
  "shell": "1.2.0",
  "notes": [
-  "Neue Aufteilung am Computer: Rack links, 3D-Ansicht groß in der Mitte, Bibliothek und gewähltes Gerät rechts",
-  "3D-Ansicht zeigt bis zu drei Schränke von selbst vollständig im Bild"
+  "Kleingeräte aus einer Rackwanne ausschneiden und in eine andere einfügen, die Kabel bleiben verbunden",
+  "Beim Entfernen eines Kleingeräts wird nachgefragt, wenn noch Kabel daran hängen",
+  "Entf-Taste entfernt nur das gewählte Kleingerät, nicht mehr die ganze Wanne",
+  "Kabelliste behält beim Bearbeiten ihre Position"
  ],
- "ref": "8ff72418fbac8677b238e37d3f492610972d3fe2",
+ "ref": "a40fdb6aef9c1195c427e6f6931250ead2f47e1a",
  "files": {
   "index.html": {
-   "sha256": "fab70e5318b24692f069e9611c338d3193fb4f168e80e697417447661594ad3c",
-   "size": 1098705
+   "sha256": "6ec504e32d74e2a5aa1e0ab97d54806ddcaf9327f9fa9883bc489efdd44199d5",
+   "size": 1103113
   },
   "lib/fflate.js": {
    "sha256": "7c685a896da21cda061a56a614d63004fff5ca6b65eec63bf40cb275db4c6c1b",

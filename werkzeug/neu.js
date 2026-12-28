@@ -86,7 +86,7 @@ if(uiMode()!='plan')return;
 if(m&&k=='d'&&si!=null){e.preventDefault();uiDup();return}if(m||e.altKey)return;
 if(k=='/'){e.preventDefault();uiTab('G');$('#lq').focus();$('#lq').select();return}
 if(e.key=='Escape'){si=null;sel=null;cvSel=null;msg();drawLib();upd();return}
-if(si==null)return;const a={ArrowUp:'1',ArrowDown:'-1',Delete:'0',Backspace:'0'}[e.key];if(a!=null&&t.type!='range'){e.preventDefault();const b=$('#ctl [data-a="'+a+'"]');if(b)b.click();return}
+if(si==null)return;const a={ArrowUp:'1',ArrowDown:'-1',Delete:'0',Backspace:'0'}[e.key];if(a!=null&&t.type!='range'){e.preventDefault();/* Gewähltes Kleingerät in einer Wanne: nur dieses entfernen, nicht die ganze Wanne */const b=(a=='0'&&cvSel!=null&&$('#ctl [data-tdel]'))||$('#ctl [data-a="'+a+'"]');if(b)b.click();return}
 const h={ArrowLeft:'-1',ArrowRight:'1'}[e.key];if(h&&t.type!='range'){const b=$('#ctl [data-h="'+h+'"]');if(b){e.preventDefault();b.click()}}});
 /* Fehler in der Vorschau dürfen den Editor nicht leer lassen */
 {const f=pvBuild;pvBuild=function(x){try{f(x)}catch(e){console.warn('Vorschau',e)}uiPrune();pvSig=''}}

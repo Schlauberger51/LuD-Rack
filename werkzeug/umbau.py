@@ -49,7 +49,7 @@ ids=lambda h:sorted(re.findall(r'\sid="([^"$]+)"',h))
 print('fehlende IDs:',set(ids(body))-set(ids(new)),'doppelt:',{i for i in ids(new) if ids(new).count(i)>1})
 # Rack-Ansicht: variable Zeilenhöhe
 rep("function drawEl(){const N=rack.u,h=22;","var ELH=22,ctlOpen=false;function drawEl(){const N=rack.u,h=ELH;")
-rep("ci?'<button data-a=\"1\">▲ höher</button> <button data-a=\"-1\">▼ tiefer</button> '+","ci?`<h2>${esc(ci.lbl||cf.name)}</h2><div class=\"sub\">${ci.lbl?esc(cf.name)+' · ':''}HE ${ci.b}${cf.u>1?'–'+(ci.b+cf.u-1):''} · ${cf.d} mm tief · ${cf.k?(+cf.k.toFixed(2)).toLocaleString('de-DE')+' kg · ':''}${cf.p||0} W</div><div class=\"acts\">`+'<button data-a=\"1\">▲ höher</button> <button data-a=\"-1\">▼ tiefer</button> '+")
+rep("ci?cvClipBar(ci,cf)+'<button data-a=\"1\">▲ höher</button> <button data-a=\"-1\">▼ tiefer</button> '+","ci?cvClipBar(ci,cf)+`<h2>${esc(ci.lbl||cf.name)}</h2><div class=\"sub\">${ci.lbl?esc(cf.name)+' · ':''}HE ${ci.b}${cf.u>1?'–'+(ci.b+cf.u-1):''} · ${cf.d} mm tief · ${cf.k?(+cf.k.toFixed(2)).toLocaleString('de-DE')+' kg · ':''}${cf.p||0} W</div><div class=\"acts\">`+'<button data-a=\"1\">▲ höher</button> <button data-a=\"-1\">▼ tiefer</button> '+")
 rep("""' <button data-a="0">Entfernen</button>'+`<label style="margin-top:6px">ID""","""' <button data-dupl="1">Duplizieren</button><button data-a="0" class="del">Entfernen</button></div>'+`<label style="margin-top:6px">ID""")
 rep("""<label style="margin-top:6px">Breite (gilt für alle „${esc(cf.name)}“)""","""<details class="typ"${ctlOpen?' open':''}><summary>Gerätetyp: Breite, Bilder, 3D-Modell</summary><label style="margin-top:6px">Breite (gilt für alle „${esc(cf.name)}“)""")
 rep("(!isTray(cf)&&!cf.fr?dmPanel(cf):'')+(cf.fr?frPanel","(!isTray(cf)&&!cf.fr?dmPanel(cf):'')+'</details>'+(cf.fr?frPanel")
@@ -121,6 +121,7 @@ i=s.index('<script src="lib/three');s=s[:i]+shim+s[i:]
 s=s.replace('</body></html>','''<script>if(!/Mac/.test(navigator.platform)){document.querySelectorAll('#hint kbd').forEach(k=>{if(k.textContent=='⌘')k.textContent='Strg';if(k.textContent=='⌫')k.textContent='Entf'});document.querySelectorAll('#hist button').forEach(b=>b.title=b.title.replace('⇧⌘Z','Strg+Umschalt+Z').replace('⌘Z','Strg+Z'))}</script></body></html>''')
 s=re.sub(r'<meta name="claude:search"[^>]*>\n?','',s)
 assert 'Rack '+'Designer' not in s
+rep("if(k=='escape'&&CVCLIP){","if(k=='escape'&&CVCLIP){e.stopImmediatePropagation();")
 s=s.replace('</body></html>',open('hinweis.html',encoding='utf8').read()+'</body></html>')
 open('../www/index.html','w',encoding='utf8').write(s)
 
