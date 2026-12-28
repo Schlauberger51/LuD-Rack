@@ -1,14 +1,15 @@
 {
- "version": "1.3.19",
+ "version": "1.3.20",
  "shell": "1.2.0",
  "notes": [
-  "Anschlussnamen korrigiert: „Vorne“ statt „Voren“ (BrightSign XD6, dLive CDM32), vorhandene Kabel bleiben verbunden"
+  "Intel NUC: HDMI-Stecker sitzt immer in der Buchse, auch wenn ein eigener Buchsenpunkt fehlt oder daneben liegt",
+  "Kabel mit altem Anschlussnamen stecken in 3D in der passenden Buchse statt daneben"
  ],
- "ref": "dbe79599dcdeb3d5fd3eab21a55d5d62cf155242",
+ "ref": "927bb7ef809c9d4b6215f03a5ab83d62679b11ac",
  "files": {
   "index.html": {
-   "sha256": "4cd3602bf56eb849f7c0e4c426fdf9c4f2d9d409a2ff899f059b725b45e13dd1",
-   "size": 1129580
+   "sha256": "55b457476c4e8d5ab1cec3fd6c173d0741ce745c8d4b5f71f2c1db5619b24273",
+   "size": 1132569
   },
   "lib/fflate.js": {
    "sha256": "7c685a896da21cda061a56a614d63004fff5ca6b65eec63bf40cb275db4c6c1b",

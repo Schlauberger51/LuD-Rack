@@ -220,3 +220,18 @@ Object.keys(PORTS||{}).forEach(k=>{const x=v(PORTS[k]);if(x!==PORTS[k]){PORTS[k]
 Object.values(PPOS||{}).forEach(P=>{if(P&&typeof P=='object')Object.keys(P).forEach(k=>{const x=v(k);if(x!==k){if(!P[x])P[x]=P[k];delete P[k];n++}})});
 (cables||[]).forEach(c=>[c.a,c.b].forEach(e=>{if(e&&!e.x&&typeof e.p=='string'){const x=v(e.p);if(x!==e.p){e.p=x;n++}}}));return n}
 uiVoren();{const f=upd;upd=function(...a){try{uiVoren()}catch(e){console.warn(e)}return f.apply(this,a)}}
+/* NUC: jeder Anschluss bekommt seine Buchse am 3D-Modell, auch wenn ein eigener Punkt fehlt, entfernt wurde oder weit daneben liegt */
+function uiNucArt(n){n=String(n);const s=/^vorne\b/i.test(n)?'f':'b',k=/hdmi/i.test(n)?'HDMI':/thunder|\btb ?\d|usb-?c|type-?c/i.test(n)?'Thunderbolt':/usb/i.test(n)?'USB':/kopfh|klinke|headset|audio/i.test(n)?'Kopfh':/strom|\bdc\b|\d ?v\b|power|netzteil/i.test(n)?'Strom':/lan|rj ?45|eth|netz|poe|\bnet\b/i.test(n)?'LAN':'',m=n.replace(/2\.0|3\.\d|4\.0|\d+ ?v\b/gi,'').match(/(\d+)\s*$/);return{s:k=='Kopfh'?'f':s,k,n:m?+m[1]:0}}
+uiSnapNuc=function(){const f=lib0.find(f=>f.name=='Intel NUC 13 Pro (Slim)');if(!f||DMI[f.id]||!/lud-nuc13/.test(BDM[f.name]||''))return;const ids=new Set();racks.forEach(r=>(r.items||[]).forEach(it=>(it.cvs||[]).forEach((c,i)=>{if(c.d==f.id)ids.add(it.id+'|'+i)})));if(!ids.size)return;
+const names=new Set(portsOf(f).map(p=>p.n));const L=Object.entries(BPP[f.name]).map(([n,q])=>({n,q,a:uiNucArt(n)})),P=PPOS[f.id]=PPOS[f.id]||{};
+names.forEach(n=>{const a=uiNucArt(n),C=L.filter(x=>x.a.k==a.k&&x.a.s==a.s);if(!a.k||!C.length)return;const u=P[n];let b=null;if(u&&u.s==a.s){let d=.012;C.forEach(x=>{const e=(x.q[0]-u.u)**2+((x.q[1]-u.v)*.45)**2;if(e<d){d=e;b=x}})}
+b=b||C.find(x=>x.a.n==a.n)||C[0];if(!u||u.s!=a.s||u.u!=b.q[0]||u.v!=b.q[1])P[n]={s:a.s,u:b.q[0],v:b.q[1]}})}
+/* Kabel mit altem Anschlussnamen (Liste des Geräts wurde inzwischen geändert): in 3D die passende freie Buchse gleicher Art nehmen statt einer Notposition. Der Name in der Kabelliste bleibt */
+var uiAlt=new WeakMap();
+function uiAltPort(e){if(!e||e.x||typeof e.p!='string')return null;const q=epFind(e);if(!q||q.ext||q.ym||!q.f||!(q.sub||PPOS[q.f.id]))return null;const L=portsOf(q.f,q.sub?null:q.it).map(p=>p.n);if(!L.length||L.includes(e.p)||PPOS[q.f.id]&&PPOS[q.f.id][e.p])return null;
+const c=cables.find(c=>c.a===e||c.b===e),t0=ptype(e.p),t=t0!='Sonstige'?t0:c?c.t:'';if(!t)return null;const N=s=>String(s).toLowerCase().replace(/^(vorne|hinten)\s+/,'').replace(/[^a-z0-9]/g,''),dr=s=>/\b(out|ausgang)\b/i.test(s)?'o':/\b(in|eingang)\b/i.test(s)?'i':'',num=s=>(String(s).match(/(\d+)\s*$/)||[])[1]||'';
+const used=new Set();cables.forEach(k=>[k.a,k.b].forEach(x=>{if(x&&x!==e&&!x.x&&x.i==e.i&&x.c==e.c){const m=uiAlt.get(x);used.add(m||x.p)}}));let b=null,bs=-1;
+L.forEach(n=>{if(ptype(n)!=t)return;let s=0;if(N(n)==N(e.p))s+=50;const a=dr(e.p),d=dr(n);if(a&&d)s+=a==d?12:-12;if(num(e.p)&&num(n)==num(e.p))s+=6;if(/poe/i.test(e.p)==/poe/i.test(n))s+=3;if(/^vorne/i.test(e.p)==/^vorne/i.test(n))s+=2;if(!used.has(n))s+=8;s+=20;if(s>bs){bs=s;b=n}});return b}
+{const f=epPos;epPos=function(e,occ){let m=null;try{if(!uiAlt.has(e))uiAlt.set(e,uiAltPort(e));m=uiAlt.get(e)}catch(x){}return m?f(Object.assign({},e,{p:m}),occ):f(e,occ)}}
+{const f=addPlug;addPlug=function(c,pn,a,b,op,po,e){const m=e&&typeof e=='object'&&uiAlt.get(e);return f(c,m||pn,a,b,op,po,e)}}
+{const f=buildCables3D;buildCables3D=function(){uiAlt=new WeakMap();return f()}}
