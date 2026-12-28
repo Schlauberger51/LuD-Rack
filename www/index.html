@@ -2761,6 +2761,12 @@ if(k=='Enter'&&slBox){const o=slBox.querySelector('.on');e.preventDefault();if(o
 {const n='Intel NUC 13 Pro (Slim)';if(!BDM[n]&&lib0.some(f=>f.name==n)){BDM[n]='models/3d/lud-nuc13-pro-slim.json';
 const b=[['Strom DC 20V',.163,.733,'dc',7.2,7.2,'k'],['HDMI Out 1',.308,.774,'hdmi',15,6,'h'],['HDMI Out 2',.809,.774,'hdmi',15,6,'h'],['LAN',.47,.646,'rj45',15.7,11.2,'j'],['USB 1',.627,.551,'usba',13.5,6,'r'],['USB 2',.627,.79,'usba',13.5,6,'r'],['Thunderbolt 1',.308,.498,'usbc',9.6,3.6,'r'],['Thunderbolt 2',.809,.498,'usbc',9.6,3.6,'r']],f=[['Vorne USB-A 1',.371,.679,'usba',13.5,6,'r'],['Vorne USB-A 2',.529,.679,'usba',13.5,6,'r'],['Vorne Kopfhörer',.667,.675,'jack',5.3,5.3,'k']];
 if(MCV[n]){MCV[n].b=b.map(x=>x.slice(0,4));MCV[n].f=f.map(x=>x.slice(0,4))}BPP[n]={};b.forEach(x=>BPP[n][x[0]]=[x[1],x[2],x[6],x[4],x[5]]);f.forEach(x=>BPP[n][x[0]]=[x[1],x[2],x[6],x[4],x[5],'f'])}}
+/* Hochkant oder quer stehende 3D-Modelle: eigene Maße des Geräts aus der gezeichneten Größe zurückdrehen, sonst liegen die Kabelpunkte neben den Buchsen */
+{const f=cvMS;cvMS=function(md,pk){const R=f(md,pk);if(!R.own)return R;const c=pk.c||{};let[a,b,d]=R;if(c.r=='q')[a,d]=[d,a];if(c.l=='h')[a,b]=[b,a];R.own=[a,b,d];return R}}
+/* Stecker immer passend zur Buchse drehen: aufrecht, bei hochkant stehenden Kleingeräten mit dem Gerät um 90° gekippt */
+{const f=addPlug;addPlug=function(c,pn,a,b,op,po,e){const n=g.children.length;f(c,pn,a,b,op,po,e);const P=g.children[n];if(!P)return;const d=new THREE.Vector3().subVectors(b,a).normalize(),up=new THREE.Vector3(0,1,0);
+if(e&&!e.x&&e.c!=null&&typeof e.c!='string')for(const r of racks){const it=(r.items||[]).find(o=>o.id==e.i);if(!it)continue;const q=it.cvs&&it.cvs[e.c];if(q&&q.l=='h'){const Y=new THREE.Vector3(0,1,0);up.set(-1,0,0).applyAxisAngle(Y,q.r=='b'?Math.PI:q.r=='q'?-Math.PI/2:0);if(it.s=='r')up.applyAxisAngle(Y,Math.PI)}break}
+const x=new THREE.Vector3().crossVectors(up,d);if(x.lengthSq()<.02)return;x.normalize();P.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x,new THREE.Vector3().crossVectors(d,x),d))}}
 
 /* ===== Etikettendruck: Brother PT-P700 (128 Punkte, 180 dpi). Direkt per USB, sonst über den installierten Drucker ===== */
 const PT={V:0x04f9,P:0x2061,LITE:0x2064,W:{4:24,6:32,9:50,12:70,18:112,24:128},MM:180/25.4,busy:false,st:null,q:[],o:{was:'neu',form:'fahne',dia:6,band:12,vb:'mit',zwei:true,cut:'einzeln',txt:''}};
