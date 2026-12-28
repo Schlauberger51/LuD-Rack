@@ -1866,23 +1866,62 @@ const male=/\bout\b|ausgang|steckdose|dose\b|socket|abgang/i.test(pn)||(!!(q&&q.
 /* Kabelquerschnitt: CEE-Leitungen (H07RN-F) nach Nennstrom und Polzahl, Außendurchmesser in mm */
 const CEED={r:{16:[14.5,'5G2,5'],32:[19,'5G6'],63:[28,'5G16'],125:[40,'5G35']},b:{16:[12,'3G2,5'],32:[16,'3G6'],63:[24,'3G16'],125:[34,'3G35']}};
 function cabCee(c){if(!c||c.t!='Strom')return null;for(const e of[c.a,c.b]){if(!e)continue;let q=null;try{q=epFind(e)}catch(x){}const k=ceeKind(e.p,q);if(k){const[,,cl,a]=k.split('|');const d=(CEED[cl]||CEED.r)[+a]||CEED.r[32];return{d:d[0],qs:d[1],amps:+a,red:cl=='r'}}}return null}
-function plugObj(kind,col,op){const G=new THREE.Group(),blk=plMat('#1b1c1f',.1,.6),met=plMat('#c9ccd1',.9,.25),gold=plMat('#c8a24a',.9,.3),cm=plMat(col,.1,.5);
-const cyl=(r1,r2,l,z,m)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r2,r1,l,20),m);o.rotation.x=Math.PI/2;o.position.z=z+l/2;G.add(o)},bx=(w,h,l,z,m)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,l),m);o.position.z=z+l/2;G.add(o)};
-if(/^cee\|/.test(kind)){const q=kind.split('|');ceeBuild(G,q[1]=='m',q[2]=='r',+q[3],+q[4],plMat)}else switch(kind){case'bnc':cyl(6.5,6.5,12,0,met);cyl(7.2,7.2,2,4,met);cyl(5,3.4,22,12,blk);cyl(3.4,3.4,4,34,cm);break;
-case'hdmi':bx(14,4.5,9,0,met);bx(21,11,26,9,blk);bx(8,6,8,35,blk);break;
-case'dp':bx(16,4.8,9,0,met);bx(19,10,26,9,blk);bx(8,6,8,35,blk);break;
-case'dvi':bx(37,9,8,0,met);bx(40,15,22,8,blk);break;
-case'rj45':bx(11.7,8,21,0,plMat('#e8eef3',.05,.2));bx(13,10,16,21,cm);break;
-case'lc':bx(12.6,5.8,18,0,plMat('#e9dcc0',.05,.5));bx(12.6,7,16,18,plMat('#1d4ed8',.05,.5));break;
-case'usba':bx(12,4.5,12,0,met);bx(16,8,22,12,blk);break;case'usbb':bx(12,10.5,9,0,met);bx(15,13,22,9,blk);break;
-case'usbc':bx(8.3,2.6,7,0,met);bx(12,6,20,7,blk);break;
-case'iec':bx(22,14,34,0,blk);break;case'microusb':bx(7,2.2,6,0,met);bx(11,6.5,16,6,blk);cyl(2.4,2,8,22,blk);break;case'dclock':{const rd=plMat('#d62828',.1,.5);cyl(2.75,2.75,9,0,met);cyl(4.6,4.6,6,1.5,met);cyl(4.2,3.4,18,8,rd);cyl(3.2,2.2,12,26,rd);break}case'wallwart':case'wallwartb':{const rd=kind=='wallwartb'?plMat('#202226',.15,.55):plMat('#d62828',.1,.5);[-1,1].forEach(sd=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(2,2,19,12),met);o.rotation.x=Math.PI/2;o.position.set(sd*9.5,0,9.5);G.add(o)});const b1=new THREE.Mesh(new THREE.BoxGeometry(38,52,10),rd);b1.position.set(0,0,24);G.add(b1);const b2=new THREE.Mesh(new THREE.BoxGeometry(44,60,30),rd);b2.position.set(0,-6,44);G.add(b2);const o=new THREE.Mesh(new THREE.CylinderGeometry(3.2,2.4,12,12),rd);o.position.set(0,-40,50);G.add(o);break}case'schuko':cyl(17.5,17.5,3,0,blk);cyl(17.5,15,26,3,blk);cyl(15,6,14,29,blk);cyl(4,4,6,43,cm);break;
-case'dc':cyl(2.8,2.8,9,0,met);cyl(5,4,22,9,blk);break;
-case'jack':cyl(1.75,1.75,14,0,met);cyl(4,3,24,14,blk);break;
-case'mxlr':cyl(6,6,26,0,blk);cyl(6.3,6.3,3,2,met);cyl(4,3,8,26,blk);break;
-case'xlr':cyl(10,10,40,0,blk);cyl(10.3,10.3,4,3,met);cyl(6,4,12,40,blk);break;
-default:cyl(4,4,20,0,blk)}
-if(op<1)G.traverse(q=>{if(q.isMesh){q.material=q.material.clone();q.material.transparent=true;q.material.opacity=op}});return G}
+/* Stecker (3D), fein modelliert. Steckseite bei z=0, Körper und Kabel Richtung +z, Maße in mm.
+   Jede Form wird einmal gebaut, je Material zu einem Netz zusammengefasst und dann wiederverwendet (wenige Zeichenaufrufe auch bei vielen Kabeln). */
+const PLG={};
+function plugRaw(kind,col){const G=new THREE.Group(),blk=plMat('#1b1c1f',.1,.6),blk2=plMat('#2a2c30',.1,.5),rub=plMat('#121315',.05,.85),met=plMat('#c9ccd1',.9,.25),nik=plMat('#9aa0a8',.85,.35),gold=plMat('#d4ad4f',.95,.25),cm=plMat(col,.1,.5),
+clr=PLM.clear||(PLM.clear=new THREE.MeshStandardMaterial({color:'#e8f0f6',metalness:0,roughness:.15,transparent:true,opacity:.55}));
+const add=(geo,m,x,y,z,rx,ry,rz)=>{const o=new THREE.Mesh(geo,m);o.position.set(x||0,y||0,z||0);o.rotation.set(rx||0,ry||0,rz||0);G.add(o);return o};
+/* Zylinder entlang z: Radius vorne r1, hinten r2, Länge l ab z */
+const cyl=(r1,r2,l,z,m,x,y,sg)=>add(new THREE.CylinderGeometry(r2,r1,l,sg||24),m,x,y,z+l/2,Math.PI/2);
+const bx=(w,h,l,z,m,x,y)=>add(new THREE.BoxGeometry(w,h,l),m,x,y,z+l/2);
+/* abgerundeter Quader, Ecken mit Radius r */
+const rb=(w,h,l,z,r,m,x,y)=>{r=Math.min(r,w/2-.01,h/2-.01);const s=new THREE.Shape(),a=w/2,b=h/2;s.moveTo(-a+r,-b);s.lineTo(a-r,-b);s.absarc(a-r,-b+r,r,-Math.PI/2,0);s.lineTo(a,b-r);s.absarc(a-r,b-r,r,0,Math.PI/2);s.lineTo(-a+r,b);s.absarc(-a+r,b-r,r,Math.PI/2,Math.PI);s.lineTo(-a,-b+r);s.absarc(-a+r,-b+r,r,Math.PI,Math.PI*1.5);
+return add(new THREE.ExtrudeGeometry(s,{depth:l,bevelEnabled:false,curveSegments:5}),m,x,y,z)};
+/* Knickschutz: konisch mit Rillen, endet im Kabel */
+const boot=(r1,r2,l,z,m,n)=>{cyl(r1,r2,l,z,m);for(let k=1;k<=(n||4);k++){const t=k/((n||4)+1),r=r1+(r2-r1)*t;cyl(r*1.07,r*1.07,l*.07,z+l*t-l*.035,m)}};
+/* Griffrillen quer zur Steckrichtung an Ober- und Unterseite */
+const grip=(w,h,z0,z1,n,m)=>{for(let k=0;k<n;k++){const z=z0+(z1-z0)*(k+.5)/n;[1,-1].forEach(sd=>bx(w*.82,.5,(z1-z0)/n*.45,z,m,0,sd*(h/2+.2)))}};
+switch(kind){
+case'bnc':{cyl(.45,.45,3.2,-1.2,gold);cyl(2.2,2.2,.8,0,plMat('#e8e4d8',0,.5));cyl(4.85,4.85,10,0,met,0,0,28);[0,Math.PI].forEach(a=>{const o=bx(1.2,.25,5,0,blk,Math.cos(a)*4.9,Math.sin(a)*4.9);o.rotation.z=a+Math.PI/2;bx(1.3,.25,1.4,4.2,blk,Math.cos(a+.35)*4.9,Math.sin(a+.35)*4.9).rotation.z=a+.35+Math.PI/2});
+cyl(6.6,6.6,7,3,nik,0,0,32);for(let k=0;k<18;k++){const a=k*Math.PI/9;bx(.7,.7,6.4,3.3,nik,Math.cos(a)*6.65,Math.sin(a)*6.65).rotation.z=a}cyl(6.6,5.2,1.2,10,nik);
+cyl(4.3,4.3,9,11,met);cyl(4.4,4.4,1,13,nik);cyl(4.4,4.4,1,17,nik);boot(5.2,3.4,20,20,blk,5);cyl(4.6,4.6,3.2,23,cm);cyl(3.3,3.1,3,40,blk);break}
+case'hdmi':{rb(14,4.5,9,0,.6,met);bx(10.6,1.6,8.4,.2,blk);[-3.5,3.5].forEach(x=>bx(1.6,.15,2,3,blk2,x,2.3));rb(15.5,6,2,8.6,1,met);rb(21,11,24,10,2.6,blk);grip(21,11,14,26,6,blk2);rb(21.3,11.3,2,30,2.7,cm);bx(10,.3,6,12,plMat('#3a3d42',.2,.5),0,5.65);boot(5.2,3.4,14,34,blk,4);break}
+case'dp':{const s=new THREE.Shape();s.moveTo(-8,-2.4);s.lineTo(6.6,-2.4);s.lineTo(8,-1);s.lineTo(8,2.4);s.lineTo(-8,2.4);s.lineTo(-8,-2.4);add(new THREE.ExtrudeGeometry(s,{depth:9,bevelEnabled:false}),met,0,0,0);bx(12.4,1.4,8.4,.3,blk);[-4.5,4.5].forEach(x=>bx(1.4,.6,3,1.5,nik,x,2.6));
+rb(17.5,6.6,2,8.6,1,met);rb(19,10,24,10,2.2,blk);rb(9,1.6,9,12,.7,plMat('#55585e',.3,.5),0,5.4);grip(19,10,23,32,4,blk2);rb(19.3,10.3,2,30,2.3,cm);boot(5,3.4,14,34,blk,4);break}
+case'dvi':{const s=new THREE.Shape();s.moveTo(-18.5,-4.5);s.lineTo(18.5,-4.5);s.lineTo(18.5,2.5);s.lineTo(16.5,4.5);s.lineTo(-16.5,4.5);s.lineTo(-18.5,2.5);s.lineTo(-18.5,-4.5);add(new THREE.ExtrudeGeometry(s,{depth:8,bevelEnabled:false}),met,0,0,0);bx(32,6.5,7.6,.3,blk);
+for(let r=0;r<3;r++)for(let k=0;k<8;k++)cyl(.3,.3,1,-.6,gold,-11+k*2.1,2-r*2.1,6);bx(1.2,3,1,-.6,gold,12,0);
+rb(40,15,3,8,1.5,met);rb(36,15,18,11,3,blk);[-17.5,17.5].forEach(x=>{cyl(1.4,1.4,8,0,nik,x,0,10);cyl(3.4,3.4,13,8,nik,x,0,20);for(let k=0;k<10;k++){const a=k*Math.PI/5;bx(.6,.6,11,9,nik,x+Math.cos(a)*3.4,Math.sin(a)*3.4).rotation.z=a}});
+rb(36.3,15.3,2,25,3.1,cm);boot(6,4,14,29,blk,4);break}
+case'rj45':{bx(11.7,6.2,21,0,clr,0,-.9);bx(11.7,1.6,15,0,clr,0,3);for(let k=0;k<8;k++)bx(.55,.5,3.5,.6,gold,-3.85+k*1.1,-3.95);
+const l=bx(3.8,.8,13,0,clr,0,4.6);l.rotation.x=-.12;l.position.y=4.9;bx(3.8,1.2,3,12,clr,0,6.2);[-1,1].forEach(sd=>bx(.4,5,12,1,plMat('#c4ccd2',0,.3),sd*5.4,-1.2));
+rb(13.2,10.4,16,19,2.2,cm);rb(5.4,3.4,9,15,1,cm,0,5.4);grip(13.2,10.4,26,34,4,cm);boot(4.6,3.2,10,35,cm,3);break}
+case'lc':{const ivo=plMat('#f3f1ea',0,.35),bdy=plMat('#1d4ed8',.05,.5),sp=6.25;[-1,1].forEach(sd=>{const x=sd*sp/2;cyl(1.25,1.25,4,-2,ivo,x,0,12);rb(4.6,4.6,12,1.5,.6,bdy,x,0);const t=bx(2.8,.7,10,2,bdy,x,2.8);t.rotation.x=-.18;t.position.y=3.3;cyl(2.3,2.3,4,13.5,bdy,x,0)});
+rb(12.6,7,10,13,1.4,bdy);bx(9,1.2,9,13,plMat('#1b3fb0',.05,.5),0,4.1);[-1,1].forEach(sd=>{const x=sd*sp/2;cyl(2.6,1.8,16,23,cm,x,0);for(let k=1;k<=4;k++)cyl(2.75-k*.18,2.75-k*.18,.9,23+k*3.2,cm,x,0)});cyl(1.6,1.6,4,38,cm);break}
+case'usba':{rb(12,4.5,12,0,.4,met);bx(10.4,1.8,11,.3,blk,0,.8);[-2.8,2.8].forEach(x=>bx(2,.15,2.2,7.5,blk,x,2.3));rb(13.2,5.8,1.6,11.4,.8,met);rb(16,8,20,12.6,2.2,blk);grip(16,8,16,26,5,blk2);rb(16.3,8.3,1.6,27,2.3,cm);boot(4.4,3,12,30,blk,4);break}
+case'usbb':{const s=new THREE.Shape();s.moveTo(-6,-5.25);s.lineTo(6,-5.25);s.lineTo(6,2.5);s.lineTo(3.6,5.25);s.lineTo(-3.6,5.25);s.lineTo(-6,2.5);s.lineTo(-6,-5.25);add(new THREE.ExtrudeGeometry(s,{depth:9,bevelEnabled:false}),met,0,0,0);bx(8,6,8.6,.3,blk,0,-.6);
+rb(15,13,21,9,2.4,blk);grip(15,13,14,25,5,blk2);rb(15.3,13.3,1.6,26,2.5,cm);boot(4.6,3,12,29,blk,4);break}
+case'usbc':{rb(8.3,2.6,6.6,0,1.29,met);rb(6.6,.7,6.2,.2,.3,blk);rb(9.6,3.6,1.2,6.4,1.6,met);rb(12,6,17,7.4,2.9,blk);rb(12.2,6.2,1.4,21,3,cm);boot(3.2,2.2,11,24,blk,4);break}
+case'microusb':{const s=new THREE.Shape();s.moveTo(-3.5,1.1);s.lineTo(3.5,1.1);s.lineTo(3.5,0);s.lineTo(2.6,-1.1);s.lineTo(-2.6,-1.1);s.lineTo(-3.5,0);s.lineTo(-3.5,1.1);add(new THREE.ExtrudeGeometry(s,{depth:6,bevelEnabled:false}),met,0,0,0);rb(11,6.5,15,5.8,2.4,blk);rb(11.2,6.7,1.2,17,2.5,cm);boot(2.6,2,10,20,blk,3);break}
+case'iec':{const s=new THREE.Shape();s.moveTo(-10.5,-3);s.lineTo(-7,-7);s.lineTo(7,-7);s.lineTo(10.5,-3);s.lineTo(10.5,7);s.lineTo(-10.5,7);s.lineTo(-10.5,-3);add(new THREE.ExtrudeGeometry(s,{depth:20,bevelEnabled:false}),blk,0,0,0);
+[[-4,2],[4,2],[0,-3.5]].forEach(([x,y])=>bx(2,2.6,.6,-.3,rub,x,y));rb(25,17,14,19,3.5,blk);grip(25,17,21,31,5,blk2);[-1,1].forEach(sd=>bx(.6,10,8,22,blk2,sd*12.7,0));boot(5.6,3.8,16,33,blk,5);break}
+case'schuko':{cyl(17.5,17.5,2.5,0,blk2,0,0,36);[-1,1].forEach(sd=>{bx(4,7,4.5,0,nik,sd*17,0);cyl(2,2,5,-3,nik,sd*9.5,0,12)});cyl(17.5,16.2,20,2.5,blk,0,0,36);for(let k=0;k<16;k++){const a=k*Math.PI/8;bx(1.4,1.1,14,5,blk2,Math.cos(a)*16.9,Math.sin(a)*16.9).rotation.z=a}
+cyl(16.2,9,10,22.5,blk,0,0,32);boot(6,4.2,14,32,blk,4);cyl(4.4,4.4,3,34,cm);break}
+case'dc':{cyl(2.75,2.75,9.5,0,met,0,0,16);cyl(1.05,1.05,.4,-.2,rub);cyl(3.3,3.3,1.2,9,nik);cyl(5,4.6,18,10,blk,0,0,20);for(let k=0;k<4;k++)cyl(5.15,5.15,.8,13+k*3,blk2);boot(4,2.6,12,28,blk,4);break}
+case'dclock':{const rd=plMat('#d62828',.1,.5);cyl(2.75,2.75,9,0,met);cyl(4.6,4.6,6,1.5,nik);for(let k=0;k<12;k++){const a=k*Math.PI/6;bx(.6,.6,5.5,1.7,nik,Math.cos(a)*4.6,Math.sin(a)*4.6).rotation.z=a}cyl(4.2,3.4,18,8,rd);boot(3.2,2.2,12,26,rd,3);break}
+case'wallwart':case'wallwartb':{const rd=kind=='wallwartb'?plMat('#202226',.15,.55):plMat('#d62828',.1,.5),dk=kind=='wallwartb'?plMat('#2e3136',.15,.5):plMat('#b51f1f',.1,.5);[-1,1].forEach(sd=>{cyl(2,2,17,2,met,sd*9.5,0,14);cyl(2.4,2.4,6,13,blk,sd*9.5,0,14)});
+rb(38,52,10,19,8,rd);rb(44,60,30,29,6,rd,0,-6);rb(30,4,22,33,1.5,dk,0,24.5);for(let k=0;k<6;k++)bx(26,.8,1.2,36+k*3.4,dk,0,-36.5);add(new THREE.CylinderGeometry(2.6,3.4,12,14),rd,0,-42,50);break}
+case'jack':{cyl(1.2,1.75,1.2,-.2,met,0,0,14);cyl(1.75,1.75,2.6,1,met,0,0,14);cyl(1.8,1.8,.5,3.6,rub,0,0,14);cyl(1.75,1.75,2.4,4.1,met,0,0,14);cyl(1.8,1.8,.5,6.5,rub,0,0,14);cyl(1.75,1.75,7.4,7,met,0,0,14);
+cyl(3.2,3.6,3,14,nik);cyl(4,4,16,17,blk);for(let k=0;k<4;k++)cyl(4.15,4.15,.6,20+k*2.6,blk2);cyl(4.1,4.1,1.6,31,cm);boot(3.4,2.4,10,33,blk,3);break}
+case'mxlr':{cyl(4.6,4.6,4,-1,nik);cyl(6,6,21,2,blk,0,0,28);bx(2.2,1,9,2,nik,0,6);for(let k=0;k<5;k++)cyl(6.15,6.15,.8,12+k*2,blk2);cyl(6.1,6.1,1.4,23,cm);boot(4.6,3,10,24,blk,3);break}
+case'xlr':{cyl(9.6,9.6,3.5,0,nik,0,0,32);cyl(10,10,30,3,blk,0,0,32);rb(4,2.4,13,1,1,nik,0,9.6);bx(3.2,1.2,4,10,nik,0,11.2);[-1,1].forEach(sd=>bx(.6,13,20,6,blk2,sd*10.1,0));
+cyl(10.15,10.15,.9,22,blk2);cyl(10.15,10.15,.9,25,blk2);cyl(10.1,10.1,2.4,31,cm);cyl(10,7.2,3,33.4,blk);boot(7,4,14,36,blk,5);break}
+default:{cyl(4,4,16,0,blk);cyl(4.1,4.1,1.4,12,cm);boot(3.4,2.4,8,16,blk,3)}}
+return G}
+function plugMerge(R){R.updateMatrixWorld(true);const by=new Map();R.traverse(o=>{if(!o.isMesh)return;let g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();g.applyMatrix4(o.matrixWorld);if(!g.attributes.normal)g.computeVertexNormals();const k=o.material.uuid;if(!by.has(k))by.set(k,{m:o.material,p:[],n:[]});const b=by.get(k);b.p.push(g.attributes.position.array);b.n.push(g.attributes.normal.array);g.dispose()});
+const out=[];by.forEach(b=>{const L=b.p.reduce((s,a)=>s+a.length,0),P=new Float32Array(L),N=new Float32Array(L);let i=0;b.p.forEach((a,j)=>{P.set(a,i);N.set(b.n[j],i);i+=a.length});const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(N,3));g.computeBoundingSphere();out.push([g,b.m])});return out}
+function plugObj(kind,col,op){const key=kind+'|'+col;let L=PLG[key];if(!L){const R=new THREE.Group();if(/^cee\|/.test(kind)){const q=kind.split('|');ceeBuild(R,q[1]=='m',q[2]=='r',+q[3],+q[4],plMat)}else R.add(plugRaw(kind,col));L=PLG[key]=plugMerge(R)}
+const G=new THREE.Group();L.forEach(([g,m])=>{let mm=m;if(op<1){mm=m.clone();mm.transparent=true;mm.opacity=op*(m.opacity||1)}G.add(new THREE.Mesh(g,mm))});return G}
 /* Adapter zwischen Video-Steckertypen (HDMI ↔ DisplayPort ↔ DVI): Stecker passend zur Buchse, Adaptergehäuse, darin der Stecker des Kabels */
 const VADP={hdmi:'HDMI',dp:'DP',dvi:'DVI'},VTIP={hdmi:[14,4.5,9],dp:[16,4.8,9],dvi:[37,9,8]};
 function cabKind(c,pa,pb){const m={HDMI:'hdmi',DP:'dp',DVI:'dvi'}[c.t];if(m)return m;const ka=pa?plugKind(pa,''):null,kb=pb?plugKind(pb,''):null;if(VADP[ka]&&VADP[kb]&&ka!=kb)return[ka,kb].includes('hdmi')?'hdmi':ka;return null}
@@ -1902,7 +1941,11 @@ function endKind(c,e,pn){try{const q=e&&epFind(e);if(c&&c.t=='Strom'||ptype(pn||
 if(ZPDU(hf)&&/strom out/i.test(pn||''))return'schuko';if(BST(hf))return /strom out/i.test(pn||'')?(BSN(hf)>=12?'iec':'schuko'):'schuko';if(n>=0&&it.dins&&DPANEL(hf)){const k=dIns(it)[n],r={bnc:'bnc',xlrf:'xlr',xlrm:'xlr',xlrd:'xlr',hdmi:'hdmi',lwl:'lc',rj45:'rj45'}[k];if(r)return r}
 if(n>=0&&it.kins&&KPANEL(hf)){const k=String(kIns(it)[n]||''),t=KINS[k];if(t){const r=/bnc|sdi/i.test(k+t.n)?'bnc':/hdmi/i.test(k+t.n)?'hdmi':/usb/i.test(k+t.n)?'usba':/xlr/i.test(k+t.n)?'xlr':/\blc\b|fiber|lwl|glas/i.test(k+t.n)?'lc':t.f=='rj'?'rj45':null;if(r)return r}}
 if(/panel|blende|patch|keystone|steckfeld/i.test(hf.name)){const kc=plugKind('',c.t);if(kc&&kc!='gen'&&kc!=plugKind(pn,c.t))return kc}}}catch(x){}return plugKind(pn,c.t)}
-function addPlug(c,pn,a,b,op,po,e){const d=new THREE.Vector3().subVectors(b,a);if(d.lengthSq()<1e-12)return;d.normalize();const kp=e?endKind(c,e,pn):plugKind(pn,c.t),kc=VADP[kp]&&po?adpAt(pn,po):null,P=kc?adapterObj(kp,kc,c.col||'#888',op):plugObj(kp,c.col||'#888',op);P.scale.setScalar(K);P.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),d);P.position.copy(a);P.traverse(q=>{q.userData.cab=c.id});g.add(P)}
+/* Oben-Richtung des Steckers: folgt der Lage des Geräts (hochkant gestellt, umgedreht, quer). Ohne Drehung zeigt die Oberseite (z. B. RJ45-Rastnase) nach oben, auch an Rückseiten */
+function epUp(e){try{const q=e&&!e.x&&epFind(e);if(!q||!q.sub||!q.it)return[0,1,0];const hf=def(q.it.def);if(!hf||!isTray(hf)||typeof trPack!='function')return[0,1,0];const pk=trPack(q.it,hf).find(o=>o.i==e.c),c=pk&&pk.c||{};
+let u=[0,1,0];if(c.l=='h')u=[-1,0,0];const t=c.r=='b'?Math.PI:c.r=='q'?-Math.PI/2:0;if(t)u=[u[0]*Math.cos(t)+u[2]*Math.sin(t),u[1],-u[0]*Math.sin(t)+u[2]*Math.cos(t)];const r=q.it.s=='r'?-1:1;return[u[0]*r,u[1],u[2]*r]}catch(x){return[0,1,0]}}
+function plugOrient(P,d,up){const z=d.clone(),u=new THREE.Vector3(up[0],up[1],up[2]);u.addScaledVector(z,-u.dot(z));if(u.lengthSq()<1e-6){u.set(0,0,1).addScaledVector(z,-z.z);if(u.lengthSq()<1e-6)u.set(1,0,0)}u.normalize();const x=new THREE.Vector3().crossVectors(u,z).normalize();P.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x,u,z))}
+function addPlug(c,pn,a,b,op,po,e){const d=new THREE.Vector3().subVectors(b,a);if(d.lengthSq()<1e-12)return;d.normalize();const kp=e?endKind(c,e,pn):plugKind(pn,c.t),kc=VADP[kp]&&po?adpAt(pn,po):null,P=kc?adapterObj(kp,kc,c.col||'#888',op):plugObj(kp,c.col||'#888',op);P.scale.setScalar(K);plugOrient(P,d,epUp(e));P.position.copy(a);P.traverse(q=>{q.userData.cab=c.id});g.add(P)}
 function buildCables3D(){if(!c3dOn||!cables.length)return;const B=100;let idx=0;const unk={};const occ=e=>{const k=e.i+'|'+e.c;unk[k]=(unk[k]||0)+1;return unk[k]-1};
 const GAP=200,zp=(P,i)=>{const wall=P.dir>0?P.D/2-12:-P.D/2+12,room=Math.abs(wall-P.z),off=(i%8)*6;let d=GAP+off;if(d>room-4)d=Math.max(Math.min(room-4,room*.5+off*.5),Math.min(8,room));return P.z+P.dir*d},chX=(P,sg,i)=>sg*(P.W/2-12-(i%4)*5);
 /* Kabelführung (Blick von hinten): Strom links, alle Signale rechts. Hinten links = +x, hinten rechts = -x */
@@ -2771,7 +2814,7 @@ if(MCV[n]){MCV[n].b=b.map(x=>x.slice(0,4));MCV[n].f=f.map(x=>x.slice(0,4))}BPP[n
 /* Hochkant oder quer stehende 3D-Modelle: eigene Maße des Geräts aus der gezeichneten Größe zurückdrehen, sonst liegen die Kabelpunkte neben den Buchsen */
 {const f=cvMS;cvMS=function(md,pk){const R=f(md,pk);if(!R.own)return R;const c=pk.c||{};let[a,b,d]=R;if(c.r=='q')[a,d]=[d,a];if(c.l=='h')[a,b]=[b,a];R.own=[a,b,d];return R}}
 /* Stecker immer passend zur Buchse drehen: aufrecht, bei hochkant stehenden Kleingeräten mit dem Gerät um 90° gekippt */
-{const f=addPlug;addPlug=function(c,pn,a,b,op,po,e){const n=g.children.length;f(c,pn,a,b,op,po,e);const P=g.children[n];if(!P)return;const d=new THREE.Vector3().subVectors(b,a).normalize(),up=new THREE.Vector3(0,1,0);
+if(typeof plugOrient!='function'){const f=addPlug;addPlug=function(c,pn,a,b,op,po,e){const n=g.children.length;f(c,pn,a,b,op,po,e);const P=g.children[n];if(!P)return;const d=new THREE.Vector3().subVectors(b,a).normalize(),up=new THREE.Vector3(0,1,0);
 if(e&&!e.x&&e.c!=null&&typeof e.c!='string')for(const r of racks){const it=(r.items||[]).find(o=>o.id==e.i);if(!it)continue;const q=it.cvs&&it.cvs[e.c];if(q&&q.l=='h'){const Y=new THREE.Vector3(0,1,0);up.set(-1,0,0).applyAxisAngle(Y,q.r=='b'?Math.PI:q.r=='q'?-Math.PI/2:0);if(it.s=='r')up.applyAxisAngle(Y,Math.PI)}break}
 const x=new THREE.Vector3().crossVectors(up,d);if(x.lengthSq()<.02)return;x.normalize();P.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x,new THREE.Vector3().crossVectors(d,x),d))}}
 /* Kabelwege in Rackwannen: Weg vom Anschluss zum Seitenkanal um alle Geräte herum (kürzester Weg mit wenigen Ecken, notfalls darüber) */
