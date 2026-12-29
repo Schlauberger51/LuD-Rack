@@ -1,14 +1,15 @@
 {
- "version": "1.3.23",
+ "version": "1.3.24",
  "shell": "1.2.0",
  "notes": [
-  "HP Elite Mini 800 G9 als 3D-Modell: Lamellenfront, Bedienleiste und alle Buchsen vorne und hinten, Kabel stecken genau in den Buchsen"
+  "Stecker je Kabelende wählbar: neue Spalte „Stecker“ in der Kabelliste, z. B. RJ45, LC, BNC, HDMI, XLR, Kaltgeräte oder CEE",
+  "Stecker für mehrere ausgewählte Kabel auf einmal setzen; ohne Auswahl passt er sich wie bisher dem Anschluss an"
  ],
- "ref": "dfbeb176c7296eec7f9821c042ee80be16db01fe",
+ "ref": "814bcedfd85cae7385b0d1d34d09bfd8d10b93e5",
  "files": {
   "index.html": {
-   "sha256": "c6a674bde8de7b153ff0fd0b30a617110208e40f479a75a40358c695b95c9d7a",
-   "size": 1182861
+   "sha256": "c7d0cc99e307f959d7eb95ea11c3122ac7c76661644c2e460eda38fceee6dfc6",
+   "size": 1185499
   },
   "lib/fflate.js": {
    "sha256": "7c685a896da21cda061a56a614d63004fff5ca6b65eec63bf40cb275db4c6c1b",
