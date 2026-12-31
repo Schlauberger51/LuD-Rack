@@ -1,15 +1,15 @@
 {
- "version": "1.3.24",
+ "version": "1.3.25",
  "shell": "1.2.0",
  "notes": [
-  "Stecker je Kabelende wählbar: neue Spalte „Stecker“ in der Kabelliste, z. B. RJ45, LC, BNC, HDMI, XLR, Kaltgeräte oder CEE",
-  "Stecker für mehrere ausgewählte Kabel auf einmal setzen; ohne Auswahl passt er sich wie bisher dem Anschluss an"
+  "Hersteller für XLR- und BNC-Stecker wählbar, je Kabelende oder für mehrere ausgewählte Kabel auf einmal; eigene Namen über „Eigener …“",
+  "Stecker und Hersteller stehen in der Kabelliste (CSV), Hersteller auch im PDF, und sind über die Kabelsuche auffindbar"
  ],
- "ref": "814bcedfd85cae7385b0d1d34d09bfd8d10b93e5",
+ "ref": "8cd06330ae4b0379cd37d82df9d543bba2e6d7f1",
  "files": {
   "index.html": {
-   "sha256": "c7d0cc99e307f959d7eb95ea11c3122ac7c76661644c2e460eda38fceee6dfc6",
-   "size": 1185499
+   "sha256": "0946ff43f6b5e36a04f26f360f68c4a7b8f45896039f4836e739357e465e1402",
+   "size": 1190105
   },
   "lib/fflate.js": {
    "sha256": "7c685a896da21cda061a56a614d63004fff5ca6b65eec63bf40cb275db4c6c1b",

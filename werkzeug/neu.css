@@ -130,3 +130,4 @@ body.ovl #app{grid-template-columns:0 minmax(0,1fr) 0}
 /* Geräteliste der Kabelsuche */
 #cbsl{position:fixed;z-index:200;overflow-y:auto;overscroll-behavior:contain;background:var(--card);color:var(--fg);border:1px solid var(--bd);border-radius:8px;box-shadow:0 12px 36px rgba(0,0,0,.28);padding:4px;box-sizing:border-box;font-size:13px}
 #cbsl>div{padding:6px 8px;border-radius:5px;cursor:pointer;line-height:1.35}#cbsl>div:hover{background:var(--sc)}#cbsl>div.on{background:color-mix(in srgb,var(--ac) 16%,transparent)}
+.her{display:flex;gap:3px;align-items:center;margin:1px 0 4px}.her small{width:30px;flex:none}.her select,.her .herin{max-width:170px;width:100%}.herin{margin:0;width:150px}
