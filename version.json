@@ -1,14 +1,15 @@
 {
- "version": "1.3.29",
+ "version": "1.3.30",
  "shell": "1.2.0",
  "notes": [
-  "Druckfenster zeigt, wie viele Kassetten die gewählten Etiketten brauchen, mit Bestellnummer, z. B. 3 × TZe-FX251, und wie viel Band übrig bleibt"
+  "CAT-Patchkabel zwischen Patchfeld vorn und Switch vorn bekommen kein Etikett mehr: Sie fehlen in Druck, Bandlänge und Kassettenzahl",
+  "Eigenes Symbol „–“ für Kabel ohne Etikett, von Hand umstellbar, auch für mehrere Kabel auf einmal"
  ],
- "ref": "d743758423e3da535d31ce5abc47594239eebf62",
+ "ref": "99f2234785547fc6daab95f61e9d7e9cdd2439d5",
  "files": {
   "index.html": {
-   "sha256": "30aebc56de39129e25c92616ed5ec61f69c8a574fc6d77a6ca5411aa687cb496",
-   "size": 1195967
+   "sha256": "3e7586a45c52415d40c03f4ae86a1371463f750b299965540e40725e9b73bbef",
+   "size": 1198109
   },
   "lib/fflate.js": {
    "sha256": "7c685a896da21cda061a56a614d63004fff5ca6b65eec63bf40cb275db4c6c1b",
