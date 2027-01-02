@@ -1,18 +1,17 @@
 {
- "version": "1.3.33",
+ "version": "1.3.34",
  "shell": "1.2.0",
  "notes": [
-  "Auswertung unter dem Rack zeigt jetzt Rackschrauben M6 x 16, Käfigmuttern und Kunststoffscheiben, bei mehreren Schränken auch die Gesamtzahl",
-  "Bei D-Flansch-Buchsen stehen dort auch MFD und M3-Schrauben",
-  "3D: Rackschrauben mit Scheibe und Käfigmutter sind modelliert und sitzen an jedem Gerät",
-  "3D: 19-Zoll-Schienen haben jetzt das echte Lochbild",
-  "Neuer Schalter „Schrauben“ blendet sie ein und aus"
+  "Etiketten: Die Verbindung passt jetzt mit auf den Wickel, eine Fahne ist nicht mehr nötig (ab 18 mm Band)",
+  "„Gegenstelle mit auf das Nummernetikett“: Nummer, Gerät und Anschluss der Gegenseite auf einem Wickel",
+  "„Nur das Verbindungsetikett“: Nummer, Von und Nach auf einem Wickel",
+  "Lange Gerätenamen werden dafür automatisch gekürzt"
  ],
- "ref": "deb3b73bdd2c1820ca4fd9081452c40003316e64",
+ "ref": "67fc21a2d782e3d1ad2cbe391b39e7f7da107078",
  "files": {
   "index.html": {
-   "sha256": "94e7432551ad2c674e693b028f323fd0fc6fd00285c000bc76a7b36337a17c6c",
-   "size": 1228025
+   "sha256": "b51697fc43e28b959442256879544b85347a5a3b45a4b16faeafbd8bc0d11be8",
+   "size": 1231209
   },
   "lib/fflate.js": {
    "sha256": "7c685a896da21cda061a56a614d63004fff5ca6b65eec63bf40cb275db4c6c1b",
