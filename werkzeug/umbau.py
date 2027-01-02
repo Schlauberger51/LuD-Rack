@@ -120,10 +120,12 @@ for a,b in [("c.note||'',w||''].join(' ').toLowerCase()","c.note||'',w||'',herTx
  ("{const k=dIns(it)[n],r={bnc:'bnc',xlrf:'xlr',xlrm:'xlr',xlrd:'xlr',hdmi:'hdmi',lwl:'lc',rj45:'rj45'}[k];if(r)return r}","{const r=dStk(dIns(it)[n],pn);if(r)return r}"),
  ("{const n=rackScrews(items);if(n)t+=","dBom(items).forEach(([a,n])=>{t+=JSON.stringify(a)+';'+n+';;;;;\\n'});{const n=rackScrews(items);if(n)t+="),
  ("{const ns=rackScrews(items);if(ns){","{const db=dBom(items);if(db.length){if(y+12>PH-M){doc.addPage();y=M+4;sh()}y+=1.5;doc.setFont('helvetica','bold');doc.setFontSize(8);doc.text('D-Flansch-Buchsen',C[0],y);doc.setFont('helvetica','normal');y+=4;db.forEach(([a,b])=>{if(y+4>PH-M){doc.addPage();y=M+4;sh();doc.setFontSize(8)}doc.text(pdfT(a),C[0],y);doc.text(String(b),C[1],y);y+=4})}}{const ns=rackScrews(items);if(ns){"),
+ ("[-240,240].forEach(x=>[D/2-FO-15,-(D/2-RO-15)].forEach(z=>box(30,Hh,30,x,B+Hh/2,z,post)))","srSchiene(N,Hh,D,FO,RO,post)"),
+ ("if(!f||f.ym||f.cv||f.pc||f.aqc)return a;return a+Math.ceil(scrN(f)/WD(f))","if(!f||f.ym||f.cv||f.pc||f.aqc||i.z)return a;return a+Math.ceil(scrN(f)/WD(f))"),
  ("[cabWarn(c),c.note].filter(Boolean)","[cabWarn(c),herTxt(c),c.note].filter(Boolean)")]:
     if s.count(a)==1:s=s.replace(a,b)
     else:print('HINWEIS: Stelle passt nicht mehr:',a[:50])
-i=s.rindex('</script></body></html>'); s=s[:i]+open('neu.js',encoding='utf8').read()+open('fronten.js',encoding='utf8').read()+open('stecker.js',encoding='utf8').read()+open('dflansch.js',encoding='utf8').read()+open('druck.js',encoding='utf8').read()+s[i:]
+i=s.rindex('</script></body></html>'); s=s[:i]+open('neu.js',encoding='utf8').read()+open('fronten.js',encoding='utf8').read()+open('stecker.js',encoding='utf8').read()+open('dflansch.js',encoding='utf8').read()+open('schrauben.js',encoding='utf8').read()+open('druck.js',encoding='utf8').read()+s[i:]
 
 # Teil 2: Anpassungen für die Desktop-App
 for a,b in [('https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js','lib/three/three.min.js'),('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/','lib/three/'),('https://cdn.jsdelivr.net/npm/fflate@0.7.4/umd/index.js','lib/fflate.js'),('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js','lib/jspdf.umd.min.js')]:

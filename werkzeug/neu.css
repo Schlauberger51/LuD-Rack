@@ -135,3 +135,4 @@ body.ovl #app{grid-template-columns:0 minmax(0,1fr) 0}
 #ptsum{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;flex:1 1 100%;font-size:12px;padding:2px 0}#ptsum span{display:inline-flex;align-items:center}
 #etkk{margin-top:4px}#etkk small{display:block;font-weight:400;font-size:11px;color:var(--mu);margin-top:1px}
 .ptst.x{border-style:dashed;color:var(--mu)}
+#srsum{margin-top:3px}
