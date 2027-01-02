@@ -112,7 +112,7 @@ function uiEvict(){const u=uiUsed();for(const f in DMC){if(!DMC[f].bundled||u.ha
 function dmNeed(fid){""")
 rep("function dmNeedPlan(){try{racks.forEach((r,ri)=>(ri==ai?items:r.items)","function dmNeedPlan(){try{uiSkip.clear();[ai,...racks.keys()].forEach((ri,k)=>(k&&ri==ai?[]:ri==ai?items:racks[ri].items)")
 # Hersteller der Stecker in Suche, CSV und PDF; SDI-Kabeldicke in 3D
-for a,b in [("c.note||'',w||''].join(' ').toLowerCase()","c.note||'',w||'',herTxt(c)].join(' ').toLowerCase()"),
+for a,b in [("c.note||'',w||''].join(' ').toLowerCase()","c.note||'',w||'',herTxt(c),ptTag(c)].join(' ').toLowerCase()"),
  ("'Von durchgeschaltet','Nach durchgeschaltet']]","'Von durchgeschaltet','Nach durchgeschaltet','Von Stecker','Von Hersteller','Nach Stecker','Nach Hersteller']]"),
  ("cabWarn(c),thruTxt(c.a),thruTxt(c.b)]));","cabWarn(c),thruTxt(c.a),thruTxt(c.b),plkName(herK(c,'a')),herV(c,'a'),plkName(herK(c,'b')),herV(c,'b')]));"),
  ("r0=ce?ce.d/2:c.t=='Strom'?3:2.2","r0=ce?ce.d/2:c.t=='Strom'?3:ptDia(c)/2||2.2"),

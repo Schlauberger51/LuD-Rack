@@ -1,15 +1,15 @@
 {
- "version": "1.3.27",
+ "version": "1.3.28",
  "shell": "1.2.0",
  "notes": [
-  "SDI-Kabel haben jetzt standardmäßig 2,9 mm Außendurchmesser, bei den Etiketten und in der 3D-Ansicht",
-  "Der SDI-Durchmesser lässt sich im Druckfenster ändern, getrennt von den übrigen Kabeln"
+  "Verkabeln: Symbol an jeder Kabelnummer zeigt, ob das Etikett gedruckt ist (✓), noch offen ist (○) oder die Nummer seit dem Druck geändert wurde (!)",
+  "Übersicht mit Anzahl, Filter „Nur offene zeigen“ und Markieren von Hand, einzeln oder für mehrere Kabel"
  ],
- "ref": "1e910bb9349b345fea8395c7ea4c9e90a628f604",
+ "ref": "4507836f7e8633a754094dcef856cc2a560d6c70",
  "files": {
   "index.html": {
-   "sha256": "9357d93c7653188967af2209821472cd87a04e5a2bcf77b374e7fc7a8b45ca0d",
-   "size": 1191735
+   "sha256": "7529705c66f2fd9453f18b20851cb3b5829da90ad269d589dc5cdf2386ed0ca0",
+   "size": 1194975
   },
   "lib/fflate.js": {
    "sha256": "7c685a896da21cda061a56a614d63004fff5ca6b65eec63bf40cb275db4c6c1b",
