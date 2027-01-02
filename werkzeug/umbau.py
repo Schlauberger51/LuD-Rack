@@ -116,10 +116,12 @@ for a,b in [("c.note||'',w||''].join(' ').toLowerCase()","c.note||'',w||'',herTx
  ("'Von durchgeschaltet','Nach durchgeschaltet']]","'Von durchgeschaltet','Nach durchgeschaltet','Von Stecker','Von Hersteller','Nach Stecker','Nach Hersteller']]"),
  ("cabWarn(c),thruTxt(c.a),thruTxt(c.b)]));","cabWarn(c),thruTxt(c.a),thruTxt(c.b),plkName(herK(c,'a')),herV(c,'a'),plkName(herK(c,'b')),herV(c,'b')]));"),
  ("r0=ce?ce.d/2:c.t=='Strom'?3:2.2","r0=ce?ce.d/2:c.t=='Strom'?3:ptDia(c)/2||2.2"),
+ ("pr=fr2?(k=='bnc'?13:k=='xlrm'||k=='lwl'?6:3):(k=='bnc'?33:27)","pr=dPr(k,fr2)"),
+ ("{const k=dIns(it)[n],r={bnc:'bnc',xlrf:'xlr',xlrm:'xlr',xlrd:'xlr',hdmi:'hdmi',lwl:'lc',rj45:'rj45'}[k];if(r)return r}","{const r=dStk(dIns(it)[n],pn);if(r)return r}"),
  ("[cabWarn(c),c.note].filter(Boolean)","[cabWarn(c),herTxt(c),c.note].filter(Boolean)")]:
     if s.count(a)==1:s=s.replace(a,b)
     else:print('HINWEIS: Stelle passt nicht mehr:',a[:50])
-i=s.rindex('</script></body></html>'); s=s[:i]+open('neu.js',encoding='utf8').read()+open('fronten.js',encoding='utf8').read()+open('stecker.js',encoding='utf8').read()+open('druck.js',encoding='utf8').read()+s[i:]
+i=s.rindex('</script></body></html>'); s=s[:i]+open('neu.js',encoding='utf8').read()+open('fronten.js',encoding='utf8').read()+open('stecker.js',encoding='utf8').read()+open('dflansch.js',encoding='utf8').read()+open('druck.js',encoding='utf8').read()+s[i:]
 
 # Teil 2: Anpassungen für die Desktop-App
 for a,b in [('https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js','lib/three/three.min.js'),('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/','lib/three/'),('https://cdn.jsdelivr.net/npm/fflate@0.7.4/umd/index.js','lib/fflate.js'),('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js','lib/jspdf.umd.min.js')]:
