@@ -111,13 +111,14 @@ function uiUsed(){const u=new Set();racks.forEach((r,i)=>(i==ai?items:r.items).f
 function uiEvict(){const u=uiUsed();for(const f in DMC){if(!DMC[f].bundled||u.has(f)||(pdOn&&f==peId))continue;DMC[f].obj.traverse(o=>{if(o.geometry)o.geometry.dispose();[].concat(o.material||[]).forEach(m=>{for(const k in m)if(m[k]&&m[k].isTexture)m[k].dispose()})});delete DMC[f];delete BDL[f];return true}return false}
 function dmNeed(fid){""")
 rep("function dmNeedPlan(){try{racks.forEach((r,ri)=>(ri==ai?items:r.items)","function dmNeedPlan(){try{uiSkip.clear();[ai,...racks.keys()].forEach((ri,k)=>(k&&ri==ai?[]:ri==ai?items:racks[ri].items)")
-# Hersteller der Stecker in Suche, CSV und PDF
+# Hersteller der Stecker in Suche, CSV und PDF; SDI-Kabeldicke in 3D
 for a,b in [("c.note||'',w||''].join(' ').toLowerCase()","c.note||'',w||'',herTxt(c)].join(' ').toLowerCase()"),
  ("'Von durchgeschaltet','Nach durchgeschaltet']]","'Von durchgeschaltet','Nach durchgeschaltet','Von Stecker','Von Hersteller','Nach Stecker','Nach Hersteller']]"),
  ("cabWarn(c),thruTxt(c.a),thruTxt(c.b)]));","cabWarn(c),thruTxt(c.a),thruTxt(c.b),plkName(herK(c,'a')),herV(c,'a'),plkName(herK(c,'b')),herV(c,'b')]));"),
+ ("r0=ce?ce.d/2:c.t=='Strom'?3:2.2","r0=ce?ce.d/2:c.t=='Strom'?3:ptDia(c)/2||2.2"),
  ("[cabWarn(c),c.note].filter(Boolean)","[cabWarn(c),herTxt(c),c.note].filter(Boolean)")]:
     if s.count(a)==1:s=s.replace(a,b)
-    else:print('HINWEIS: Hersteller-Stelle passt nicht mehr:',a[:50])
+    else:print('HINWEIS: Stelle passt nicht mehr:',a[:50])
 i=s.rindex('</script></body></html>'); s=s[:i]+open('neu.js',encoding='utf8').read()+open('fronten.js',encoding='utf8').read()+open('stecker.js',encoding='utf8').read()+open('druck.js',encoding='utf8').read()+s[i:]
 
 # Teil 2: Anpassungen für die Desktop-App
