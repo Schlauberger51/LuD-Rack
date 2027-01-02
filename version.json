@@ -1,15 +1,14 @@
 {
- "version": "1.3.28",
+ "version": "1.3.29",
  "shell": "1.2.0",
  "notes": [
-  "Verkabeln: Symbol an jeder Kabelnummer zeigt, ob das Etikett gedruckt ist (✓), noch offen ist (○) oder die Nummer seit dem Druck geändert wurde (!)",
-  "Übersicht mit Anzahl, Filter „Nur offene zeigen“ und Markieren von Hand, einzeln oder für mehrere Kabel"
+  "Druckfenster zeigt, wie viele Kassetten die gewählten Etiketten brauchen, mit Bestellnummer, z. B. 3 × TZe-FX251, und wie viel Band übrig bleibt"
  ],
- "ref": "4507836f7e8633a754094dcef856cc2a560d6c70",
+ "ref": "d743758423e3da535d31ce5abc47594239eebf62",
  "files": {
   "index.html": {
-   "sha256": "7529705c66f2fd9453f18b20851cb3b5829da90ad269d589dc5cdf2386ed0ca0",
-   "size": 1194975
+   "sha256": "30aebc56de39129e25c92616ed5ec61f69c8a574fc6d77a6ca5411aa687cb496",
+   "size": 1195967
   },
   "lib/fflate.js": {
    "sha256": "7c685a896da21cda061a56a614d63004fff5ca6b65eec63bf40cb275db4c6c1b",
