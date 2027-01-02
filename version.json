@@ -1,15 +1,15 @@
 {
- "version": "1.3.31",
+ "version": "1.3.32",
  "shell": "1.2.0",
  "notes": [
-  "D-Flansch-Blenden: Neutrik-Buchsen als echte 3D-Modelle, 36 Ausführungen zur Auswahl, viele in Schwarz und Nickel: XLR 3/5-pol, Combo, Klinke, Cinch, BNC, HDMI, etherCON, USB, opticalCON, speakON und powerCON",
-  "Blenden haben jetzt echte Ausschnitte, Typnummern korrigiert, Stückliste nach Typnummer"
+  "D-Flansch-Blenden: Montage der Buchsen von vorne oder von hinten wählbar; von hinten zählt je Buchse ein Neutrik MFD samt zwei M3-Schrauben mit",
+  "Neutrik-Buchsen, MFD und Schrauben stehen jetzt auch in der Stückliste (CSV und PDF)"
  ],
- "ref": "5084d00650015200975f14339bae1941e7e3b100",
+ "ref": "268fda40bfc9829875987f941c8faf976132604e",
  "files": {
   "index.html": {
-   "sha256": "aada81cd73238ba342fc8eb743fa36ed3255a4ba410865e6fd4d679a5cf906ea",
-   "size": 1217146
+   "sha256": "102dd7513ae2795c47093c60fb40fbfb6c0d145ea6e15267f48b1614a2198185",
+   "size": 1220506
   },
   "lib/fflate.js": {
    "sha256": "7c685a896da21cda061a56a614d63004fff5ca6b65eec63bf40cb275db4c6c1b",

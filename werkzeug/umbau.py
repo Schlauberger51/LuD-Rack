@@ -116,8 +116,10 @@ for a,b in [("c.note||'',w||''].join(' ').toLowerCase()","c.note||'',w||'',herTx
  ("'Von durchgeschaltet','Nach durchgeschaltet']]","'Von durchgeschaltet','Nach durchgeschaltet','Von Stecker','Von Hersteller','Nach Stecker','Nach Hersteller']]"),
  ("cabWarn(c),thruTxt(c.a),thruTxt(c.b)]));","cabWarn(c),thruTxt(c.a),thruTxt(c.b),plkName(herK(c,'a')),herV(c,'a'),plkName(herK(c,'b')),herV(c,'b')]));"),
  ("r0=ce?ce.d/2:c.t=='Strom'?3:2.2","r0=ce?ce.d/2:c.t=='Strom'?3:ptDia(c)/2||2.2"),
- ("pr=fr2?(k=='bnc'?13:k=='xlrm'||k=='lwl'?6:3):(k=='bnc'?33:27)","pr=dPr(k,fr2)"),
+ ("pr=fr2?(k=='bnc'?13:k=='xlrm'||k=='lwl'?6:3):(k=='bnc'?33:27)","pr=dPr(k,fr2,it)"),
  ("{const k=dIns(it)[n],r={bnc:'bnc',xlrf:'xlr',xlrm:'xlr',xlrd:'xlr',hdmi:'hdmi',lwl:'lc',rj45:'rj45'}[k];if(r)return r}","{const r=dStk(dIns(it)[n],pn);if(r)return r}"),
+ ("{const n=rackScrews(items);if(n)t+=","dBom(items).forEach(([a,n])=>{t+=JSON.stringify(a)+';'+n+';;;;;\\n'});{const n=rackScrews(items);if(n)t+="),
+ ("{const ns=rackScrews(items);if(ns){","{const db=dBom(items);if(db.length){if(y+12>PH-M){doc.addPage();y=M+4;sh()}y+=1.5;doc.setFont('helvetica','bold');doc.setFontSize(8);doc.text('D-Flansch-Buchsen',C[0],y);doc.setFont('helvetica','normal');y+=4;db.forEach(([a,b])=>{if(y+4>PH-M){doc.addPage();y=M+4;sh();doc.setFontSize(8)}doc.text(pdfT(a),C[0],y);doc.text(String(b),C[1],y);y+=4})}}{const ns=rackScrews(items);if(ns){"),
  ("[cabWarn(c),c.note].filter(Boolean)","[cabWarn(c),herTxt(c),c.note].filter(Boolean)")]:
     if s.count(a)==1:s=s.replace(a,b)
     else:print('HINWEIS: Stelle passt nicht mehr:',a[:50])
